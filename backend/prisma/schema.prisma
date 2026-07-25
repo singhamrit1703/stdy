@@ -17,20 +17,40 @@ model User {
   days      Day[]
 }
 
-model Day {
-  id        String    @id @default(cuid())
-  dayNumber Int
-  title     String
-  date      DateTime
-  studyTime Int       @default(0)
-  status    DayStatus @default(ACTIVE)
-  createdAt DateTime  @default(now())
-  userId    String
-  user      User      @relation(fields: [userId], references: [id])
-}
 
 enum DayStatus {
   ACTIVE
   COMPLETED
-  INCOMPLETE
+  SKIPPED
+}
+
+model Day {
+  id          String      @id @default(cuid())
+  dayNumber   Int
+  title       String
+  date        DateTime
+  studyTime   Int         @default(0)
+  status      DayStatus   @default(ACTIVE)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  notes Note[]
+
+  @@unique([userId, date])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dayId      String
+  day        Day @relation(fields: [dayId], references: [id], onDelete: Cascade)
 }
