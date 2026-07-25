@@ -34,6 +34,7 @@ export function authenticate(
         req.user = {
             userId: decoded.userId,
         };
+        
 
         next();
     } catch {

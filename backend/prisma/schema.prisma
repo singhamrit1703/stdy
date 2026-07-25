@@ -38,19 +38,41 @@ model Day {
   userId       String
   user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  notes Note[]
+  files File[]
 
   @@unique([userId, date])
 }
 
-model Note {
-  id        String   @id @default(cuid())
-  title     String
-  content   String   @db.Text
+model File {
+  id         String   @id @default(cuid())
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  name       String
+  type       FileType
+  content    String   @db.Text
+
+  isPinned   Boolean  @default(false)
+  isFavorite Boolean  @default(false)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   dayId      String
   day        Day @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  @@unique([dayId, name])
+}
+
+
+enum FileType {
+  CPP
+  C
+  PYTHON
+  JAVA
+  JAVASCRIPT
+  TYPESCRIPT
+  HTML
+  CSS
+  JSON
+  MARKDOWN
+  TEXT
 }
