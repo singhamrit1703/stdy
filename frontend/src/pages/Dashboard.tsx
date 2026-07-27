@@ -6,6 +6,7 @@ import TodayCard from "../components/cards/TodayCard";
 import CalendarCard from "../components/cards/CalendarCard";
 import RecentDays from "../components/cards/RecentDays";
 import DeadlineCard from "../components/cards/DeadlineCard";
+import ProjectGrid from "../components/Dashboard/ProjectGrid";
 
 import {
   getAllDays,
@@ -72,6 +73,14 @@ function Dashboard() {
         <div className="col-span-5">
           <DeadlineCard />
         </div>
+      </div>
+
+      <div className="mt-10">
+        <h2 className="mb-4 text-2xl font-bold text-white">
+          Projects
+        </h2>
+
+        <ProjectGrid />
       </div>
     </DashboardLayout>
   );

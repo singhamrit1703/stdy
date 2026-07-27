@@ -7,6 +7,7 @@ import Journey from "./pages/Journey";
 import Files from "./pages/Files";
 import Favorites from "./pages/Favorites";
 import Settings from "./pages/Settings";
+import Workspace from "./pages/Workspace";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -23,6 +24,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/workspace/:projectId"
+          element={
+            <ProtectedRoute>
+              <Workspace />
             </ProtectedRoute>
           }
         />
