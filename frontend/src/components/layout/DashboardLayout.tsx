@@ -11,16 +11,22 @@ function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
+    <div className="flex h-screen bg-zinc-950 text-white overflow-hidden">
 
-      <div className="flex h-[calc(100vh-64px)]">
-        <Sidebar />
+      <Sidebar />
 
-        <main className="flex-1 overflow-y-auto p-8">
-          {children}
+      <div className="flex flex-1 flex-col overflow-hidden">
+
+        <Navbar />
+
+        <main className="flex-1 overflow-y-auto bg-zinc-950 px-8 py-8">
+          <div className="mx-auto max-w-7xl">
+            {children}
+          </div>
         </main>
+
       </div>
+
     </div>
   );
 }
