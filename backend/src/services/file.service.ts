@@ -3,71 +3,85 @@ import prisma from "../database/prisma.js";
 
 export const createFile = async (
   userId: string,
-  dayId: string,
-  name: string,
-  type: FileType,
-  content: string
+  folderId: string,
+  data: {
+    name: string;
+    extension: FileType;
+    content?: string;
+  }
 ) => {
-  const day = await prisma.day.findFirst({
+  const folder = await prisma.folder.findFirst({
     where: {
-      id: dayId,
-      userId,
+      id: folderId,
+      project: {
+        userId,
+      },
     },
   });
 
-  if (!day) {
-    throw new Error("Day not found");
+  if (!folder) {
+    throw new Error("Folder not found");
   }
 
   const existingFile = await prisma.file.findFirst({
     where: {
-      dayId,
-      name,
+      folderId,
+      name: data.name,
     },
   });
 
   if (existingFile) {
-    throw new Error("A file with this name already exists in this day.");
+    throw new Error("File already exists.");
   }
 
   return prisma.file.create({
     data: {
-      name,
-      type,
-      content,
-      dayId,
+      name: data.name,
+      extension: data.extension,
+      content: data.content ?? "",
+      folderId,
     },
   });
 };
 
-export const getFiles = async (userId: string, dayId: string) => {
-  const day = await prisma.day.findFirst({
+export const getFiles = async (
+  userId: string,
+  folderId: string
+) => {
+  const folder = await prisma.folder.findFirst({
     where: {
-      id: dayId,
-      userId,
+      id: folderId,
+      project: {
+        userId,
+      },
     },
   });
 
-  if (!day) {
-    throw new Error("Day not found");
+  if (!folder) {
+    throw new Error("Folder not found");
   }
 
   return prisma.file.findMany({
     where: {
-      dayId,
+      folderId,
     },
     orderBy: {
-      createdAt: "asc",
+      name: "asc",
     },
   });
 };
 
-export const getFile = async (userId: string, fileId: string) => {
+export const getFile = async (
+  userId: string,
+  fileId: string
+) => {
   const file = await prisma.file.findFirst({
     where: {
       id: fileId,
-      day: {
-        userId,
+      folder: {
+        project: {
+          userId,
+        },
       },
     },
   });
@@ -84,7 +98,7 @@ export const updateFile = async (
   fileId: string,
   data: {
     name?: string;
-    type?: FileType;
+    extension?: FileType;
     content?: string;
     isPinned?: boolean;
     isFavorite?: boolean;
@@ -93,30 +107,16 @@ export const updateFile = async (
   const file = await prisma.file.findFirst({
     where: {
       id: fileId,
-      day: {
-        userId,
+      folder: {
+        project: {
+          userId,
+        },
       },
     },
   });
 
   if (!file) {
     throw new Error("File not found");
-  }
-
-  if (data.name) {
-    const existingFile = await prisma.file.findFirst({
-      where: {
-        dayId: file.dayId,
-        name: data.name,
-        NOT: {
-          id: fileId,
-        },
-      },
-    });
-
-    if (existingFile) {
-      throw new Error("A file with this name already exists in this day.");
-    }
   }
 
   return prisma.file.update({
@@ -127,12 +127,17 @@ export const updateFile = async (
   });
 };
 
-export const deleteFile = async (userId: string, fileId: string) => {
+export const deleteFile = async (
+  userId: string,
+  fileId: string
+) => {
   const file = await prisma.file.findFirst({
     where: {
       id: fileId,
-      day: {
-        userId,
+      folder: {
+        project: {
+          userId,
+        },
       },
     },
   });

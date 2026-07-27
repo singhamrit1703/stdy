@@ -15,8 +15,8 @@ model User {
   createdAt DateTime @default(now())
 
   days      Day[]
+  projects  Project[]
 }
-
 
 enum DayStatus {
   ACTIVE
@@ -25,43 +25,134 @@ enum DayStatus {
 }
 
 model Day {
-  id          String      @id @default(cuid())
-  dayNumber   Int
-  title       String
-  date        DateTime
-  studyTime   Int         @default(0)
-  status      DayStatus   @default(ACTIVE)
+  id         String    @id @default(cuid())
+  dayNumber  Int
+  title      String
+  date       DateTime
+  studyTime  Int       @default(0)
+  status     DayStatus @default(ACTIVE)
 
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  userId       String
-  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  files File[]
+  files      File[]
 
   @@unique([userId, date])
 }
 
-model File {
-  id         String   @id @default(cuid())
+model Project {
+  id          String   @id @default(cuid())
 
-  name       String
-  type       FileType
-  content    String   @db.Text
+  name        String
+  description String?
 
-  isPinned   Boolean  @default(false)
-  isFavorite Boolean  @default(false)
+  language    String?
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  dayId      String
-  day        Day @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([dayId, name])
+  folders     Folder[]
+  settings    ProjectSetting?
+
+  @@unique([userId, name])
 }
 
+model Folder {
+  id          String   @id @default(cuid())
+
+  name        String
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  parentId    String?
+  parent      Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+
+  children    Folder[] @relation("FolderTree")
+
+  files       File[]
+
+  @@unique([projectId, parentId, name])
+}
+
+model File {
+  id          String   @id @default(cuid())
+
+  name        String
+  extension   FileType
+  content     String   @db.Text
+
+  isPinned    Boolean  @default(false)
+  isFavorite  Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  folderId    String
+  folder      Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  versions    FileVersion[]
+
+  @@unique([folderId, name])
+}
+
+model FileVersion {
+  id          String   @id @default(cuid())
+
+  content     String   @db.Text
+
+  version     Int
+
+  createdAt   DateTime @default(now())
+
+  fileId       String
+  file         File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([fileId, version])
+}
+
+model ProjectSetting {
+  id                    String   @id @default(cuid())
+
+  terminalPosition      TerminalPosition @default(RIGHT)
+
+  autoSave              Boolean @default(true)
+
+  minimap               Boolean @default(true)
+
+  wordWrap              Boolean @default(true)
+
+  lineNumbers           Boolean @default(true)
+
+  fontSize              Int @default(15)
+
+  tabSize               Int @default(4)
+
+  terminalFontSize      Int @default(14)
+
+  createdAt             DateTime @default(now())
+
+  updatedAt             DateTime @updatedAt
+
+  projectId             String @unique
+
+  project               Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+enum TerminalPosition {
+  RIGHT
+  BOTTOM
+  HIDDEN
+}
 
 enum FileType {
   CPP
@@ -75,4 +166,10 @@ enum FileType {
   JSON
   MARKDOWN
   TEXT
+  SQL
+  YAML
+  XML
+  SHELL
+  RUST
+  GO
 }

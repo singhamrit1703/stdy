@@ -20,15 +20,18 @@ export const createFileController = async (
 ) => {
   try {
     const userId = req.user!.userId;
-    const dayId = req.params.dayId as string;
-    const { name, type, content } = req.body;
+    const folderId = req.params.folderId as string;
+
+    const { name, extension, content } = req.body;
 
     const file = await createFile(
       userId,
-      dayId,
-      name,
-      type as FileType,
-      content
+      folderId,
+      {
+        name,
+        extension: extension as FileType,
+        content,
+      }
     );
 
     return successResponse(
@@ -60,9 +63,12 @@ export const getFilesController = async (
 ) => {
   try {
     const userId = req.user!.userId;
-    const dayId = req.params.dayId as string;
+    const folderId = req.params.folderId as string;
 
-    const files = await getFiles(userId, dayId);
+    const files = await getFiles(
+      userId,
+      folderId
+    );
 
     return successResponse(
       res,
@@ -93,9 +99,12 @@ export const getFileController = async (
 ) => {
   try {
     const userId = req.user!.userId;
-    const id = req.params.id as string;
+    const fileId = req.params.id as string;
 
-    const file = await getFile(userId, id);
+    const file = await getFile(
+      userId,
+      fileId
+    );
 
     return successResponse(
       res,
@@ -126,11 +135,11 @@ export const updateFileController = async (
 ) => {
   try {
     const userId = req.user!.userId;
-    const id = req.params.id as string;
+    const fileId = req.params.id as string;
 
     const file = await updateFile(
       userId,
-      id,
+      fileId,
       req.body
     );
 
@@ -163,9 +172,12 @@ export const deleteFileController = async (
 ) => {
   try {
     const userId = req.user!.userId;
-    const id = req.params.id as string;
+    const fileId = req.params.id as string;
 
-    await deleteFile(userId, id);
+    await deleteFile(
+      userId,
+      fileId
+    );
 
     return successResponse(
       res,
