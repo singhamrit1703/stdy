@@ -1,75 +1,92 @@
 import { Request, Response } from "express";
+
 import {
-    registerUser,
-    loginUser,
+  registerUser,
+  loginUser,
 } from "../services/auth.service.js";
 
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
 
 export async function register(req: Request, res: Response) {
+  try {
+    const { name, email, password } = req.body;
 
-    try {
-        const { name, email, password } = req.body;
-
-        if (!name || !email || !password) {
-            res.status(400).json({
-                success: false,
-                message: "Name, email and password are required",
-            });
-            return;
-        }
-
-        const user = await registerUser(name, email, password);
-
-        res.status(201).json({
-            success: true,
-            user,
-        });
-
-    } catch (error) {
-        if (error instanceof Error) {
-            res.status(400).json({
-                success: false,
-                message: error.message,
-            });
-            return;
-        }
-
-        res.status(500).json({
-            success: false,
-            message: "Registration failed",
-        });
+    if (!name || !email || !password) {
+      return errorResponse(
+        res,
+        400,
+        "Name, email and password are required"
+      );
     }
+
+    const user = await registerUser(
+      name,
+      email,
+      password
+    );
+
+    return successResponse(
+      res,
+      201,
+      "User created successfully",
+      user
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Registration failed"
+    );
+  }
 }
+
 export async function login(req: Request, res: Response) {
-    try {
-        const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-        if (!email || !password) {
-            res.status(400).json({
-                success: false,
-                message: "Email and password are required",
-            });
-            return;
-        }
-
-        const result = await loginUser(email, password);
-
-        res.status(200).json({
-            success: true,
-            ...result,
-        });
-    } catch (error) {
-        if (error instanceof Error) {
-            res.status(401).json({
-                success: false,
-                message: error.message,
-            });
-            return;
-        }
-
-        res.status(500).json({
-            success: false,
-            message: "Login failed",
-        });
+    if (!email || !password) {
+      return errorResponse(
+        res,
+        400,
+        "Email and password are required"
+      );
     }
+
+    const result = await loginUser(
+      email,
+      password
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Login successful",
+      result
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        401,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Login failed"
+    );
+  }
 }

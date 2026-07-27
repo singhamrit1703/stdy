@@ -1,8 +1,16 @@
 import { Request, Response } from "express";
 
-export const healthCheck = (req: Request, res: Response) => {
-    res.status(200).json({
-        success: true,
-        message: "StudyOS Backend Running",
-    });
+import {
+  successResponse,
+} from "../utils/response.js";
+
+export const healthCheck = (
+  req: Request,
+  res: Response
+) => {
+  return successResponse(
+    res,
+    200,
+    "StudyOS Backend Running"
+  );
 };

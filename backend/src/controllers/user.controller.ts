@@ -1,21 +1,30 @@
 import { Request, Response } from "express";
+
 import { getUsers } from "../services/user.service.js";
 
-export async function getUsersController(
-    req: Request,
-    res: Response
-) {
-    try {
-        const users = await getUsers();
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
 
-        res.status(200).json({
-            success: true,
-            users,
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Unable to fetch users",
-        });
-    }
+export async function getUsersController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const users = await getUsers();
+
+    return successResponse(
+      res,
+      200,
+      "Users fetched successfully",
+      users
+    );
+  } catch {
+    return errorResponse(
+      res,
+      500,
+      "Unable to fetch users"
+    );
+  }
 }
