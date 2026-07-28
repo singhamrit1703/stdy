@@ -102,6 +102,7 @@ export const updateFile = async (
     content?: string;
     isPinned?: boolean;
     isFavorite?: boolean;
+    folderId?: string;
   }
 ) => {
   const file = await prisma.file.findFirst({
@@ -117,6 +118,21 @@ export const updateFile = async (
 
   if (!file) {
     throw new Error("File not found");
+  }
+
+  if (data.folderId) {
+    const folder = await prisma.folder.findFirst({
+      where: {
+        id: data.folderId,
+        project: {
+          userId,
+        },
+      },
+    });
+
+    if (!folder) {
+      throw new Error("Destination folder not found");
+    }
   }
 
   return prisma.file.update({

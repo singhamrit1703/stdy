@@ -18,9 +18,14 @@ const buildTree = async (
     where: {
       parentId: folderId,
     },
-    orderBy: {
-      name: "asc",
-    },
+    orderBy: [
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
   });
 
   const files = await prisma.file.findMany({
@@ -65,9 +70,14 @@ export const getProjectTree = async (
       projectId,
       parentId: null,
     },
-    orderBy: {
-      name: "asc",
-    },
+    orderBy: [
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
   });
 
   const tree: FolderTree[] = await Promise.all(

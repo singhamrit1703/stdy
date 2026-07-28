@@ -19,6 +19,19 @@ export const createFolder = async (
     throw new Error("Project not found");
   }
 
+  if (data.parentId) {
+    const parent = await prisma.folder.findFirst({
+      where: {
+        id: data.parentId,
+        projectId,
+      },
+    });
+
+    if (!parent) {
+      throw new Error("Parent folder not found");
+    }
+  }
+
   const existingFolder = await prisma.folder.findFirst({
     where: {
       projectId,
@@ -34,7 +47,9 @@ export const createFolder = async (
   return prisma.folder.create({
     data: {
       name: data.name,
-      parentId: data.parentId,
+      type: "NORMAL",
+      dayNumber: null,
+      parentId: data.parentId ?? null,
       projectId,
     },
   });
@@ -63,9 +78,14 @@ export const getFolders = async (
       children: true,
       files: true,
     },
-    orderBy: {
-      name: "asc",
-    },
+    orderBy: [
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
   });
 };
 
@@ -98,6 +118,7 @@ export const updateFolder = async (
   folderId: string,
   data: {
     name?: string;
+    parentId?: string;
   }
 ) => {
   const folder = await prisma.folder.findFirst({
@@ -107,10 +128,20 @@ export const updateFolder = async (
         userId,
       },
     },
+    select: {
+      id: true,
+      projectId: true,
+      parentId: true,
+      type: true,
+    },
   });
 
   if (!folder) {
     throw new Error("Folder not found");
+  }
+
+  if (folder.type === "DAY" && data.parentId !== undefined) {
+    throw new Error("Day folders cannot be moved.");
   }
 
   return prisma.folder.update({
@@ -132,10 +163,20 @@ export const deleteFolder = async (
         userId,
       },
     },
+    select: {
+      id: true,
+      projectId: true,
+      parentId: true,
+      type: true,
+    },
   });
 
   if (!folder) {
     throw new Error("Folder not found");
+  }
+
+  if (folder.type === "DAY") {
+    throw new Error("Day folders cannot be deleted.");
   }
 
   return prisma.folder.delete({

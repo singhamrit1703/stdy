@@ -5,7 +5,6 @@ export const createProject = async (
   data: {
     name: string;
     description?: string;
-    language?: string;
   }
 ) => {
   const existingProject = await prisma.project.findFirst({
@@ -19,19 +18,32 @@ export const createProject = async (
     throw new Error("Project already exists.");
   }
 
-  return prisma.project.create({
-    data: {
-      name: data.name,
-      description: data.description,
-      language: data.language,
-      userId,
-      settings: {
-        create: {},
+  return prisma.$transaction(async (tx) => {
+    const project = await tx.project.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        userId,
+        settings: {
+          create: {},
+        },
       },
-    },
-    include: {
-      settings: true,
-    },
+      include: {
+        settings: true,
+      },
+    });
+
+    await tx.folder.create({
+      data: {
+        name: "Day 1",
+        type: "DAY",
+        dayNumber: 1,
+        parentId: null,
+        projectId: project.id,
+      },
+    });
+
+    return project;
   });
 };
 
@@ -60,7 +72,12 @@ export const getProject = async (
     },
     include: {
       settings: true,
-      folders: true,
+      folders: {
+        include: {
+          children: true,
+          files: true,
+        },
+      },
     },
   });
 
@@ -77,7 +94,6 @@ export const updateProject = async (
   data: {
     name?: string;
     description?: string;
-    language?: string;
   }
 ) => {
   const project = await prisma.project.findFirst({
