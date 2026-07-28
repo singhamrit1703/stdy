@@ -18,7 +18,10 @@ export const createProjectController = async (
   res: Response
 ) => {
   try {
-    const userId = req.user!.userId;
+    console.log("BODY:", req.body);
+console.log("USER:", req.user);
+
+const userId = req.user!.userId;
 
     const project = await createProject(
       userId,
@@ -32,7 +35,9 @@ export const createProjectController = async (
       project
     );
   } catch (error) {
-    if (error instanceof Error) {
+  console.error(error);
+
+  if (error instanceof Error) {
       return errorResponse(
         res,
         400,
@@ -53,7 +58,10 @@ export const getProjectsController = async (
   res: Response
 ) => {
   try {
-    const userId = req.user!.userId;
+    console.log("BODY:", req.body);
+console.log("USER:", req.user);
+
+const userId = req.user!.userId;
 
     const projects = await getProjects(userId);
 
@@ -85,7 +93,10 @@ export const getProjectController = async (
   res: Response
 ) => {
   try {
-    const userId = req.user!.userId;
+    console.log("BODY:", req.body);
+console.log("USER:", req.user);
+
+const userId = req.user!.userId;
     const projectId = req.params.id as string;
 
     const project = await getProject(
@@ -121,7 +132,10 @@ export const updateProjectController = async (
   res: Response
 ) => {
   try {
-    const userId = req.user!.userId;
+    console.log("BODY:", req.body);
+console.log("USER:", req.user);
+
+const userId = req.user!.userId;
     const projectId = req.params.id as string;
 
     const project = await updateProject(
@@ -158,7 +172,10 @@ export const deleteProjectController = async (
   res: Response
 ) => {
   try {
-    const userId = req.user!.userId;
+    console.log("BODY:", req.body);
+console.log("USER:", req.user);
+
+const userId = req.user!.userId;
     const projectId = req.params.id as string;
 
     await deleteProject(

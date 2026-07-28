@@ -1,59 +1,118 @@
 import { useState } from "react";
-import { FaChevronDown, FaChevronRight, FaFolder } from "react-icons/fa";
-import type { ExplorerFolder } from "../../types/explorer";
+import {
+  FaChevronDown,
+  FaChevronRight,
+  FaFolder,
+  FaFolderOpen,
+} from "react-icons/fa";
+
 import FileNode from "./FileNode";
+
+import type {
+  ExplorerFolder,
+  ExplorerFile,
+  ContextMenuState,
+} from "../../types/explorer";
 
 interface Props {
   folder: ExplorerFolder;
   level: number;
+  setContextMenu: React.Dispatch<
+    React.SetStateAction<ContextMenuState | null>
+  >;
 }
 
 const FolderNode = ({
   folder,
   level,
+  setContextMenu,
 }: Props) => {
-  const [open, setOpen] = useState(true);
+  const [expanded, setExpanded] =
+    useState(true);
+
+  const displayName =
+    folder.type === "DAY" &&
+    folder.dayNumber !== null
+      ? `Day ${folder.dayNumber}`
+      : folder.name;
+
+  const folderColor =
+    folder.type === "DAY"
+      ? "text-blue-400"
+      : "text-yellow-400";
 
   return (
-    <div>
+    <>
       <div
-        onClick={() => setOpen(!open)}
-        className="flex cursor-pointer items-center gap-2 py-1 hover:bg-neutral-700"
+        className="flex cursor-pointer select-none items-center gap-2 py-1 hover:bg-neutral-700"
         style={{
           paddingLeft: `${level * 18 + 8}px`,
         }}
+        onClick={() =>
+          setExpanded((prev) => !prev)
+        }
+        onContextMenu={(e) => {
+          e.preventDefault();
+
+          setContextMenu({
+            visible: true,
+            x: e.clientX,
+            y: e.clientY,
+            id: folder.id,
+            name: displayName,
+            type: "folder",
+          });
+        }}
       >
-        {open ? (
-          <FaChevronDown size={12} />
+        {expanded ? (
+          <FaChevronDown size={10} />
         ) : (
-          <FaChevronRight size={12} />
+          <FaChevronRight size={10} />
         )}
 
-        <FaFolder />
+        {expanded ? (
+          <FaFolderOpen
+            className={folderColor}
+          />
+        ) : (
+          <FaFolder
+            className={folderColor}
+          />
+        )}
 
-        <span>{folder.name}</span>
+        <span>{displayName}</span>
       </div>
 
-      {open && (
+      {expanded && (
         <>
-          {folder.children.folders.map((child) => (
-            <FolderNode
-              key={child.id}
-              folder={child}
-              level={level + 1}
-            />
-          ))}
+          {folder.children.folders.map(
+            (child: ExplorerFolder) => (
+              <FolderNode
+                key={child.id}
+                folder={child}
+                level={level + 1}
+                setContextMenu={
+                  setContextMenu
+                }
+              />
+            )
+          )}
 
-          {folder.children.files.map((file) => (
-            <FileNode
-              key={file.id}
-              file={file}
-              level={level + 1}
-            />
-          ))}
+          {folder.children.files.map(
+            (file: ExplorerFile) => (
+              <FileNode
+                key={file.id}
+                file={file}
+                level={level + 1}
+                setContextMenu={
+                  setContextMenu
+                }
+              />
+            )
+          )}
         </>
       )}
-    </div>
+    </>
   );
 };
 

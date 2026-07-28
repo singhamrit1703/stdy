@@ -14,7 +14,7 @@ const Workspace = () => {
 
   if (!projectId) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-screen items-center justify-center bg-[#1e1e1e] text-white">
         Project not found.
       </div>
     );
@@ -22,22 +22,39 @@ const Workspace = () => {
 
   return (
     <div className="h-screen overflow-hidden bg-[#1e1e1e]">
-      <PanelGroup direction="horizontal">
-        <Panel defaultSize={20} minSize={15}>
+      <PanelGroup
+        direction="horizontal"
+        autoSaveId="workspace-layout"
+      >
+        <Panel
+          defaultSize={22}
+          minSize={15}
+          maxSize={40}
+        >
           <Explorer projectId={projectId} />
         </Panel>
 
-        <PanelResizeHandle className="w-1 bg-zinc-700 hover:bg-blue-500" />
+        <PanelResizeHandle className="w-[3px] bg-zinc-800 transition-colors hover:bg-blue-500" />
 
-        <Panel defaultSize={80}>
-          <PanelGroup direction="vertical">
-            <Panel defaultSize={75} minSize={40}>
+        <Panel defaultSize={78}>
+          <PanelGroup
+            direction="vertical"
+            autoSaveId="editor-layout"
+          >
+            <Panel
+              defaultSize={75}
+              minSize={35}
+            >
               <CodeEditor />
             </Panel>
 
-            <PanelResizeHandle className="h-1 bg-zinc-700 hover:bg-blue-500" />
+            <PanelResizeHandle className="h-[3px] bg-zinc-800 transition-colors hover:bg-blue-500" />
 
-            <Panel defaultSize={25} minSize={15}>
+            <Panel
+              defaultSize={25}
+              minSize={10}
+              maxSize={60}
+            >
               <Terminal />
             </Panel>
           </PanelGroup>

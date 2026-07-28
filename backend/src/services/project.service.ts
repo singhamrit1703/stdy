@@ -9,7 +9,9 @@ export const createProject = async (
 ) => {
   const existingProject = await prisma.project.findFirst({
     where: {
-      userId,
+      owner: {
+        id: userId,
+      },
       name: data.name,
     },
   });
@@ -23,13 +25,12 @@ export const createProject = async (
       data: {
         name: data.name,
         description: data.description,
-        userId,
-        settings: {
-          create: {},
+
+        owner: {
+          connect: {
+            id: userId,
+          },
         },
-      },
-      include: {
-        settings: true,
       },
     });
 
@@ -50,10 +51,9 @@ export const createProject = async (
 export const getProjects = async (userId: string) => {
   return prisma.project.findMany({
     where: {
-      userId,
-    },
-    include: {
-      settings: true,
+      owner: {
+        id: userId,
+      },
     },
     orderBy: {
       createdAt: "desc",
@@ -68,16 +68,18 @@ export const getProject = async (
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
     include: {
-      settings: true,
       folders: {
         include: {
           children: true,
           files: true,
         },
       },
+      files: true,
     },
   });
 
@@ -99,7 +101,9 @@ export const updateProject = async (
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
   });
 
@@ -122,7 +126,9 @@ export const deleteProject = async (
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
   });
 
