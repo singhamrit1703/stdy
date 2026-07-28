@@ -1,7 +1,129 @@
+import { useEffect, useRef } from "react";
+
+import { Terminal as XTerm } from "xterm";
+import { FitAddon } from "xterm-addon-fit";
+
+import "xterm/css/xterm.css";
+
 const Terminal = () => {
+  const terminalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!terminalRef.current) return;
+
+    const term = new XTerm({
+      cursorBlink: true,
+      convertEol: true,
+      fontSize: 14,
+      theme: {
+        background: "#1e1e1e",
+        foreground: "#ffffff",
+      },
+    });
+
+    const fitAddon = new FitAddon();
+
+    term.loadAddon(fitAddon);
+
+    term.open(terminalRef.current);
+
+    setTimeout(() => {
+      fitAddon.fit();
+      term.focus();
+    }, 100);
+
+    const socket = new WebSocket(
+      "ws://localhost:5000/terminal"
+    );
+
+    socket.onopen = () => {
+      socket.send(
+        JSON.stringify({
+          type: "start",
+          cwd: "C:\\Users\\singh\\OneDrive\\Desktop\\Gitdemo\\StudyOs",
+          cols: term.cols,
+          rows: term.rows,
+        })
+      );
+
+      term.focus();
+    };
+
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+
+      switch (message.type) {
+        case "stdout":
+          term.write(message.data);
+          break;
+
+        case "stderr":
+          term.write(message.data);
+          break;
+
+        case "exit":
+          term.writeln(
+            `\r\nProcess exited (${message.code})`
+          );
+          break;
+      }
+    };
+
+    terminalRef.current.addEventListener(
+      "click",
+      () => {
+        term.focus();
+      }
+    );
+
+    term.onData((data) => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "input",
+            data,
+          })
+        );
+      }
+    });
+
+    const resize = () => {
+      fitAddon.fit();
+
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "resize",
+            cols: term.cols,
+            rows: term.rows,
+          })
+        );
+      }
+    };
+
+    window.addEventListener(
+      "resize",
+      resize
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        resize
+      );
+
+      socket.close();
+
+      term.dispose();
+    };
+  }, []);
+
   return (
-    <div className="h-full bg-black text-green-500 p-3">
-      Terminal
+    <div className="h-full w-full overflow-hidden bg-[#1e1e1e]">
+      <div
+        ref={terminalRef}
+        className="h-full w-full"
+      />
     </div>
   );
 };

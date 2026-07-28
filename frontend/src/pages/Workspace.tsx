@@ -21,27 +21,29 @@ const Workspace = () => {
   }
 
   return (
-    <PanelGroup direction="horizontal">
-      <Panel defaultSize={20} minSize={15}>
-        <Explorer projectId={projectId} />
-      </Panel>
+    <div className="h-screen overflow-hidden bg-[#1e1e1e]">
+      <PanelGroup direction="horizontal">
+        <Panel defaultSize={20} minSize={15}>
+          <Explorer projectId={projectId} />
+        </Panel>
 
-      <PanelResizeHandle className="w-1 bg-zinc-700" />
+        <PanelResizeHandle className="w-1 bg-zinc-700 hover:bg-blue-500" />
 
-      <Panel defaultSize={80}>
-        <PanelGroup direction="vertical">
-          <Panel defaultSize={75}>
-            <CodeEditor />
-          </Panel>
+        <Panel defaultSize={80}>
+          <PanelGroup direction="vertical">
+            <Panel defaultSize={75} minSize={40}>
+              <CodeEditor />
+            </Panel>
 
-          <PanelResizeHandle className="h-1 bg-zinc-700" />
+            <PanelResizeHandle className="h-1 bg-zinc-700 hover:bg-blue-500" />
 
-          <Panel defaultSize={25} minSize={15}>
-            <Terminal />
-          </Panel>
-        </PanelGroup>
-      </Panel>
-    </PanelGroup>
+            <Panel defaultSize={25} minSize={15}>
+              <Terminal />
+            </Panel>
+          </PanelGroup>
+        </Panel>
+      </PanelGroup>
+    </div>
   );
 };
 

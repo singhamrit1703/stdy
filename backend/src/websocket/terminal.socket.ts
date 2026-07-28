@@ -1,7 +1,6 @@
 import { WebSocketServer } from "ws";
-import { spawn } from "child_process";
+import * as pty from "node-pty";
 import type { Server } from "http";
-import type { ChildProcessWithoutNullStreams } from "child_process";
 
 export const setupTerminalSocket = (server: Server) => {
   const wss = new WebSocketServer({
@@ -10,58 +9,75 @@ export const setupTerminalSocket = (server: Server) => {
   });
 
   wss.on("connection", (socket) => {
-    let terminal: ChildProcessWithoutNullStreams | null = null;
+    let terminal: pty.IPty | null = null;
 
     socket.on("message", (message) => {
       const data = JSON.parse(message.toString());
 
-      if (data.type === "start") {
-        terminal = spawn(
-          process.platform === "win32" ? "cmd.exe" : "bash",
-          [],
-          {
-            cwd: data.cwd,
-            shell: true,
+      switch (data.type) {
+        case "start": {
+          if (terminal) {
+            terminal.kill();
           }
-        ) as ChildProcessWithoutNullStreams;
 
-        terminal.stdout.on("data", (chunk: Buffer) => {
-          socket.send(
-            JSON.stringify({
-              type: "stdout",
-              data: chunk.toString(),
-            })
+          terminal = pty.spawn(
+            process.platform === "win32"
+              ? "powershell.exe"
+              : "bash",
+            [],
+            {
+              name: "xterm-256color",
+              cols: data.cols ?? 120,
+              rows: data.rows ?? 30,
+              cwd: data.cwd,
+              env: process.env,
+            }
           );
-        });
 
-        terminal.stderr.on("data", (chunk: Buffer) => {
-          socket.send(
-            JSON.stringify({
-              type: "stderr",
-              data: chunk.toString(),
-            })
-          );
-        });
+          terminal.onData((output) => {
+            if (socket.readyState === socket.OPEN) {
+              socket.send(
+                JSON.stringify({
+                  type: "stdout",
+                  data: output,
+                })
+              );
+            }
+          });
 
-        terminal.on("close", (code) => {
-          socket.send(
-            JSON.stringify({
-              type: "exit",
-              code,
-            })
-          );
-        });
-      }
+          terminal.onExit(({ exitCode }) => {
+            if (socket.readyState === socket.OPEN) {
+              socket.send(
+                JSON.stringify({
+                  type: "exit",
+                  code: exitCode,
+                })
+              );
+            }
+          });
 
-      if (data.type === "input" && terminal) {
-        terminal.stdin.write(data.data);
+          break;
+        }
+
+        case "input": {
+          terminal?.write(data.data);
+          break;
+        }
+
+        case "resize": {
+          if (terminal) {
+            terminal.resize(
+              data.cols,
+              data.rows
+            );
+          }
+          break;
+        }
       }
     });
 
     socket.on("close", () => {
-      if (terminal) {
-        terminal.kill();
-      }
+      terminal?.kill();
     });
   });
 };
