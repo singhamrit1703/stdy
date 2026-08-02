@@ -4,7 +4,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Journey from "./pages/Journey";
-import Files from "./pages/Files";
+
 import Favorites from "./pages/Favorites";
 import Settings from "./pages/Settings";
 import Workspace from "./pages/Workspace";
@@ -46,14 +46,7 @@ function App() {
           }
         />
 
-        <Route
-          path="/files"
-          element={
-            <ProtectedRoute>
-              <Files />
-            </ProtectedRoute>
-          }
-        />
+
 
         <Route
           path="/favorites"

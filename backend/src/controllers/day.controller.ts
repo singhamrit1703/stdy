@@ -18,8 +18,9 @@ export async function createDay(
 ) {
   try {
     const userId = req.user!.userId;
+    const { title } = req.body;
 
-    const result = await createTodayDay(userId);
+    const result = await createTodayDay(userId, title);
 
     return successResponse(
       res,
@@ -29,11 +30,12 @@ export async function createDay(
         : "Today's day already exists",
       result
     );
-  } catch {
+  } catch (error) {
+    console.error("Create day error:", error); // ✅ Shows full error
     return errorResponse(
       res,
       500,
-      "Failed to create day"
+      error instanceof Error ? error.message : "Failed to create day"
     );
   }
 }
@@ -45,7 +47,11 @@ export async function getDays(
   try {
     const userId = req.user!.userId;
 
+    console.log("Getting days for user:", userId); // ✅ Log the user ID
+
     const days = await getAllDays(userId);
+
+    console.log("Days found:", days.length); // ✅ Log the result
 
     return successResponse(
       res,
@@ -53,11 +59,12 @@ export async function getDays(
       "Days fetched successfully",
       days
     );
-  } catch {
+  } catch (error) {
+    console.error("Get days error - Full stack:", error); // ✅ Shows full error stack
     return errorResponse(
       res,
       500,
-      "Failed to fetch days"
+      error instanceof Error ? error.message : "Failed to fetch days"
     );
   }
 }
@@ -131,5 +138,32 @@ export async function updateDayController(
       500,
       "Failed to update day"
     );
+  }
+}
+
+
+import { getDayActivity } from "../services/day.service.js";
+
+export async function getDayActivityController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const userId = req.user!.userId;
+    const date = req.params.date as string;
+
+    const activity = await getDayActivity(userId, date);
+
+    return successResponse(
+      res,
+      200,
+      "Day activity fetched successfully",
+      activity
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+    return errorResponse(res, 500, "Failed to fetch day activity");
   }
 }

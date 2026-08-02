@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   CalendarDays,
-  FolderOpen,
   Star,
   Settings,
   LogOut,
@@ -35,13 +34,8 @@ function Sidebar() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-white">
-              StudyOS
-            </h1>
-
-            <p className="text-sm text-zinc-500">
-              Your Learning Workspace
-            </p>
+            <h1 className="text-2xl font-bold text-white">StudyOS</h1>
+            <p className="text-sm text-zinc-500">Your Learning Workspace</p>
           </div>
         </div>
       </div>
@@ -53,28 +47,14 @@ function Sidebar() {
           </p>
 
           <div className="space-y-2">
-            <NavLink
-              to="/dashboard"
-              className={linkClass}
-            >
+            <NavLink to="/dashboard" className={linkClass}>
               <LayoutDashboard size={20} />
               Dashboard
             </NavLink>
 
-            <NavLink
-              to="/journey"
-              className={linkClass}
-            >
+            <NavLink to="/journey" className={linkClass}>
               <CalendarDays size={20} />
               Journey
-            </NavLink>
-
-            <NavLink
-              to="/files"
-              className={linkClass}
-            >
-              <FolderOpen size={20} />
-              Files
             </NavLink>
           </div>
         </div>
@@ -85,10 +65,7 @@ function Sidebar() {
           </p>
 
           <div className="space-y-2">
-            <NavLink
-              to="/favorites"
-              className={linkClass}
-            >
+            <NavLink to="/favorites" className={linkClass}>
               <Star size={20} />
               Favorites
             </NavLink>
@@ -101,10 +78,7 @@ function Sidebar() {
           </p>
 
           <div className="space-y-2">
-            <NavLink
-              to="/settings"
-              className={linkClass}
-            >
+            <NavLink to="/settings" className={linkClass}>
               <Settings size={20} />
               Settings
             </NavLink>
@@ -115,20 +89,12 @@ function Sidebar() {
       <div className="border-t border-zinc-800 p-6">
         <div className="mb-5 flex items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/20">
-            <UserCircle2
-              size={32}
-              className="text-blue-500"
-            />
+            <UserCircle2 size={32} className="text-blue-500" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold text-white">
-              Amrit
-            </p>
-
-            <p className="truncate text-sm text-zinc-500">
-              IIT Mandi
-            </p>
+            <p className="truncate font-semibold text-white">Amrit</p>
+            <p className="truncate text-sm text-zinc-500">IIT Mandi</p>
           </div>
         </div>
 

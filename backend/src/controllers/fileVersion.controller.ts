@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import prisma from "../database/prisma.js";
 
 import {
   createFileVersion,
@@ -16,7 +17,24 @@ export const createFileVersionController = async (
   res: Response
 ) => {
   try {
+    const userId = req.user!.userId; // ✅ ADDED: Get user ID
     const { fileId, content } = req.body;
+
+    // ✅ ADDED: Verify file ownership
+    const file = await prisma.file.findFirst({
+      where: {
+        id: fileId,
+        folder: {
+          project: {
+            ownerId: userId,
+          },
+        },
+      },
+    });
+
+    if (!file) {
+      throw new Error("File not found");
+    }
 
     const version = await createFileVersion(
       fileId,

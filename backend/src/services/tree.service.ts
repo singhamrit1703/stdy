@@ -1,19 +1,28 @@
-import { Folder, File } from "@prisma/client";
 import prisma from "../database/prisma.js";
 
-type FolderTree = Folder & {
+type FileModel = Awaited<ReturnType<typeof prisma.file.findMany>>[number];
+type FolderRecord = Awaited<ReturnType<typeof prisma.folder.findMany>>[number];
+
+type FolderTree = FolderRecord & {
   children: {
     folders: FolderTree[];
-    files: File[];
+    files: FileModel[];
   };
 };
 
+const MAX_DEPTH = 50;
+
 const buildTree = async (
-  folderId: string
+  folderId: string,
+  depth: number = 0
 ): Promise<{
   folders: FolderTree[];
-  files: File[];
+  files: FileModel[];
 }> => {
+  if (depth > MAX_DEPTH) {
+    return { folders: [], files: [] };
+  }
+
   const folders = await prisma.folder.findMany({
     where: {
       parentId: folderId,
@@ -40,7 +49,7 @@ const buildTree = async (
   const children: FolderTree[] = await Promise.all(
     folders.map(async (folder) => ({
       ...folder,
-      children: await buildTree(folder.id),
+      children: await buildTree(folder.id, depth + 1),
     }))
   );
 
@@ -57,7 +66,9 @@ export const getProjectTree = async (
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
   });
 

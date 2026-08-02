@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { FileType } from "@prisma/client";
+// ✅ REMOVED: import { FileType } from "@prisma/client"; - not an enum
 
 import {
   createFile,
@@ -29,7 +29,7 @@ export const createFileController = async (
       folderId,
       {
         name,
-        extension: extension as FileType,
+        extension: extension as string, // ✅ Changed from FileType to string
         content,
       }
     );

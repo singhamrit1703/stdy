@@ -33,7 +33,9 @@ export const getFileVersions = async (
       id: fileId,
       folder: {
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     },
@@ -63,7 +65,9 @@ export const restoreFileVersion = async (
       id: fileId,
       folder: {
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     },

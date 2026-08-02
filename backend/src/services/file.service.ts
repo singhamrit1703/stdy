@@ -1,4 +1,4 @@
-import { FileType } from "@prisma/client";
+// import { FileType } from "../../generated/prisma/index.js";
 import prisma from "../database/prisma.js";
 
 export const createFile = async (
@@ -6,7 +6,7 @@ export const createFile = async (
   folderId: string,
   data: {
     name: string;
-    extension: FileType;
+    extension: string;
     content?: string;
   }
 ) => {
@@ -14,7 +14,9 @@ export const createFile = async (
     where: {
       id: folderId,
       project: {
-        userId,
+        owner: {
+          id: userId,
+        },
       },
     },
   });
@@ -40,6 +42,7 @@ export const createFile = async (
       extension: data.extension,
       content: data.content ?? "",
       folderId,
+      projectId: folder.projectId,
     },
   });
 };
@@ -52,7 +55,9 @@ export const getFiles = async (
     where: {
       id: folderId,
       project: {
-        userId,
+        owner: {
+          id: userId,
+        },
       },
     },
   });
@@ -80,7 +85,9 @@ export const getFile = async (
       id: fileId,
       folder: {
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     },
@@ -98,7 +105,7 @@ export const updateFile = async (
   fileId: string,
   data: {
     name?: string;
-    extension?: FileType;
+    extension?: string;
     content?: string;
     isPinned?: boolean;
     isFavorite?: boolean;
@@ -110,7 +117,9 @@ export const updateFile = async (
       id: fileId,
       folder: {
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     },
@@ -125,7 +134,9 @@ export const updateFile = async (
       where: {
         id: data.folderId,
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     });
@@ -152,7 +163,9 @@ export const deleteFile = async (
       id: fileId,
       folder: {
         project: {
-          userId,
+          owner: {
+            id: userId,
+          },
         },
       },
     },

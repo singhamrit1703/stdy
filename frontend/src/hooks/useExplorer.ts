@@ -1,138 +1,101 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
+import { getProjectTree } from "../services/explorerApi";
+import type { TreeFolder } from "../services/explorerApi";
+import { createFolder, renameFolder, deleteFolder } from "../services/folderApi";
+import { createFile, renameFile, deleteFile } from "../services/fileApi";
 
-import {
-  createFile,
-  createFolder,
-  renameFile,
-  renameFolder,
-  deleteFile,
-  deleteFolder,
-  moveFile,
-  moveFolder,
-} from "../services/explorerApi";
+export function useExplorer(projectId: string | null) {
+  const [tree, setTree] = useState<TreeFolder[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());
 
-export const useExplorer = (projectId: string) => {
-  const queryClient = useQueryClient();
+  const refresh = useCallback(async () => {
+    if (!projectId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getProjectTree(projectId);
+      setTree(data);
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message || "Failed to load project files"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
 
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: ["tree", projectId],
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  function toggleFolder(folderId: string) {
+    setOpenFolders((prev) => {
+      const next = new Set(prev);
+      if (next.has(folderId)) {
+        next.delete(folderId);
+      } else {
+        next.add(folderId);
+      }
+      return next;
     });
+  }
 
-  const createFileMutation = useMutation({
-    mutationFn: ({
-      folderId,
-      name,
-    }: {
-      folderId: string;
-      name: string;
-    }) => createFile(folderId, name),
+  function selectFile(fileId: string) {
+    setSelectedFileId(fileId);
+  }
 
-    onSuccess: refresh,
-  });
+  async function addFolder(parentId: string | null, name: string) {
+    if (!projectId) return;
+    await createFolder(projectId, { name, parentId });
+    await refresh();
+  }
 
-  const createFolderMutation = useMutation({
-    mutationFn: ({
-      parentId,
-      name,
-    }: {
-      parentId: string | null;
-      name: string;
-    }) =>
-      createFolder(
-        projectId,
-        parentId,
-        name
-      ),
+  async function addFile(
+    folderId: string,
+    name: string,
+    extension: string
+  ) {
+    await createFile(folderId, { name, extension });
+    await refresh();
+  }
 
-    onSuccess: refresh,
-  });
+  async function removeFolder(folderId: string) {
+    await deleteFolder(folderId);
+    await refresh();
+  }
 
-  const renameFileMutation = useMutation({
-    mutationFn: ({
-      id,
-      name,
-    }: {
-      id: string;
-      name: string;
-    }) => renameFile(id, name),
+  async function removeFile(fileId: string) {
+    await deleteFile(fileId);
+    await refresh();
+  }
 
-    onSuccess: refresh,
-  });
+  async function updateFolderName(folderId: string, name: string) {
+    await renameFolder(folderId, name);
+    await refresh();
+  }
 
-  const renameFolderMutation = useMutation({
-    mutationFn: ({
-      id,
-      name,
-    }: {
-      id: string;
-      name: string;
-    }) => renameFolder(id, name),
-
-    onSuccess: refresh,
-  });
-
-  const moveFileMutation = useMutation({
-    mutationFn: ({
-      id,
-      folderId,
-    }: {
-      id: string;
-      folderId: string;
-    }) => moveFile(id, folderId),
-
-    onSuccess: refresh,
-  });
-
-  const moveFolderMutation = useMutation({
-    mutationFn: ({
-      id,
-      parentId,
-    }: {
-      id: string;
-      parentId: string | null;
-    }) => moveFolder(id, parentId),
-
-    onSuccess: refresh,
-  });
-
-  const deleteFileMutation = useMutation({
-    mutationFn: (id: string) =>
-      deleteFile(id),
-
-    onSuccess: refresh,
-  });
-
-  const deleteFolderMutation = useMutation({
-    mutationFn: (id: string) =>
-      deleteFolder(id),
-
-    onSuccess: refresh,
-  });
+  async function updateFileName(fileId: string, name: string) {
+    await renameFile(fileId, name);
+    await refresh();
+  }
 
   return {
-    createFile:
-      createFileMutation.mutate,
-
-    createFolder:
-      createFolderMutation.mutate,
-
-    renameFile:
-      renameFileMutation.mutate,
-
-    renameFolder:
-      renameFolderMutation.mutate,
-
-    moveFile:
-      moveFileMutation.mutate,
-
-    moveFolder:
-      moveFolderMutation.mutate,
-
-    deleteFile:
-      deleteFileMutation.mutate,
-
-    deleteFolder:
-      deleteFolderMutation.mutate,
+    tree,
+    loading,
+    error,
+    refresh,
+    openFolders,
+    toggleFolder,
+    selectedFileId,
+    selectFile,
+    addFolder,
+    addFile,
+    removeFolder,
+    removeFile,
+    updateFolderName,
+    updateFileName,
   };
-};
+}

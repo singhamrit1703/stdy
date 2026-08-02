@@ -2,39 +2,18 @@ import api from "../api/axios";
 
 export const createFolder = async (
   projectId: string,
-  data: {
-    name: string;
-    parentId?: string | null;
-  }
+  data: { name: string; type?: "NORMAL" | "DAY"; parentId?: string | null }
 ) => {
-  const response = await api.post(
-    `/projects/${projectId}/folders`,
-    data
-  );
-
-  return response.data.data;
+  const res = await api.post(`/projects/${projectId}/folders`, data);
+  return res.data;
 };
 
-export const renameFolder = async (
-  id: string,
-  data: {
-    name: string;
-  }
-) => {
-  const response = await api.patch(
-    `/folders/${id}`,
-    data
-  );
-
-  return response.data.data;
+export const renameFolder = async (folderId: string, name: string) => {
+  const res = await api.patch(`/folders/${folderId}`, { name });
+  return res.data;
 };
 
-export const deleteFolder = async (
-  id: string
-) => {
-  const response = await api.delete(
-    `/folders/${id}`
-  );
-
-  return response.data.data;
+export const deleteFolder = async (folderId: string) => {
+  const res = await api.delete(`/folders/${folderId}`);
+  return res.data;
 };

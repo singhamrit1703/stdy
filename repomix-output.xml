@@ -1,0 +1,6975 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+backend/
+  prisma/
+    migrations/
+      20260729114332_init_all_models/
+        migration.sql
+      migration_lock.toml
+    schema.prisma
+  src/
+    controllers/
+      auth.controller.ts
+      day.controller.ts
+      file.controller.ts
+      fileVersion.controller.ts
+      folder.controller.ts
+      health.controller.ts
+      project.controller.ts
+      tree.controller.ts
+      user.controller.ts
+    database/
+      prisma.ts
+    middleware/
+      auth.middleware.ts
+    routes/
+      auth.routes.ts
+      day.routes.ts
+      file.routes.ts
+      fileVersion.routes.ts
+      folder.routes.ts
+      health.routes.ts
+      project.routes.ts
+      tree.routes.ts
+      user.routes.ts
+    services/
+      auth.service.ts
+      day.service.ts
+      file.service.ts
+      fileVersion.service.ts
+      folder.service.ts
+      project.service.ts
+      tree.service.ts
+      user.service.ts
+    types/
+      express.d.ts
+    utils/
+      jwt.ts
+      response.ts
+    websocket/
+      terminal.socket.ts
+    app.ts
+    server.ts
+  .gitignore
+  package.json
+  prisma.config.ts
+  tsconfig.json
+docs/
+  api.md
+  architecture.md
+  database.md
+  roadmap.md
+frontend/
+  public/
+    favicon.svg
+    icons.svg
+  src/
+    api/
+      auth.ts
+      axios.ts
+    components/
+      cards/
+        CalendarCard.tsx
+        DeadlineCard.tsx
+        RecentDays.tsx
+        TodayCard.tsx
+      Dashboard/
+        CreateProjectModal.tsx
+        Navbar.tsx
+        ProjectCard.tsx
+        ProjectGrid.tsx
+      Editor/
+        CodeEditor.tsx
+        Tabs.tsx
+      Explorer/
+        Explorer.tsx
+      journey/
+        calendar/
+          CalendarCell.tsx
+          CalendarLegend.tsx
+          calendarUtils.ts
+        CreateDayModal.tsx
+        JourneyHeader.tsx
+        MainCalendar.tsx
+        SelectedDayCard.tsx
+        StatusBadge.tsx
+      layout/
+        DashboardLayout.tsx
+        Navbar.tsx
+        Sidebar.tsx
+        SidebarItem.tsx
+      Terminal/
+        Terminal.tsx
+      ui/
+        Button.tsx
+        Card.tsx
+      ProtectedRoute.tsx
+    context/
+      EditorContext.tsx
+    hooks/
+      useExplorer.ts
+    layouts/
+      Journey.tsx
+    pages/
+      Dashboard.tsx
+      Favorites.tsx
+      Journey.tsx
+      Login.tsx
+      Register.tsx
+      Settings.tsx
+      Workspace.tsx
+    services/
+      dayService.ts
+      editorApi.ts
+      explorerApi.ts
+      fileApi.ts
+      folderApi.ts
+      projectApi.ts
+    styles/
+      globals.css
+    types/
+      api.ts
+      auth.ts
+      day.ts
+      explorer.ts
+      project.ts
+    App.tsx
+    index.css
+    main.tsx
+  .gitignore
+  eslint.config.js
+  index.html
+  package.json
+  tsconfig.app.json
+  tsconfig.json
+  tsconfig.node.json
+  vite.config.ts
+.gitignore
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="backend/prisma/migrations/20260729114332_init_all_models/migration.sql">
+-- CreateEnum
+CREATE TYPE "FolderType" AS ENUM ('NORMAL', 'DAY');
+
+-- CreateEnum
+CREATE TYPE "ProjectStatus" AS ENUM ('ACTIVE', 'ARCHIVED');
+
+-- CreateEnum
+CREATE TYPE "DayStatus" AS ENUM ('ACTIVE', 'COMPLETED', 'SKIPPED');
+
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Project" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "status" "ProjectStatus" NOT NULL DEFAULT 'ACTIVE',
+    "ownerId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Folder" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "type" "FolderType" NOT NULL DEFAULT 'NORMAL',
+    "dayNumber" INTEGER,
+    "projectId" TEXT NOT NULL,
+    "parentId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Folder_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "File" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "extension" TEXT NOT NULL,
+    "content" TEXT NOT NULL,
+    "projectId" TEXT NOT NULL,
+    "folderId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "File_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "FileVersion" (
+    "id" TEXT NOT NULL,
+    "fileId" TEXT NOT NULL,
+    "content" TEXT NOT NULL,
+    "version" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "FileVersion_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Day" (
+    "id" TEXT NOT NULL,
+    "dayNumber" INTEGER NOT NULL,
+    "title" TEXT NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL,
+    "studyTime" INTEGER,
+    "status" "DayStatus" NOT NULL DEFAULT 'ACTIVE',
+    "userId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Day_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex
+CREATE INDEX "Folder_projectId_idx" ON "Folder"("projectId");
+
+-- CreateIndex
+CREATE INDEX "Folder_parentId_idx" ON "Folder"("parentId");
+
+-- CreateIndex
+CREATE INDEX "Folder_type_idx" ON "Folder"("type");
+
+-- CreateIndex
+CREATE INDEX "File_projectId_idx" ON "File"("projectId");
+
+-- CreateIndex
+CREATE INDEX "File_folderId_idx" ON "File"("folderId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "FileVersion_fileId_version_key" ON "FileVersion"("fileId", "version");
+
+-- CreateIndex
+CREATE INDEX "Day_userId_idx" ON "Day"("userId");
+
+-- CreateIndex
+CREATE INDEX "Day_dayNumber_idx" ON "Day"("dayNumber");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Day_userId_date_key" ON "Day"("userId", "date");
+
+-- AddForeignKey
+ALTER TABLE "Project" ADD CONSTRAINT "Project_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Folder" ADD CONSTRAINT "Folder_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Folder" ADD CONSTRAINT "Folder_parentId_fkey" FOREIGN KEY ("parentId") REFERENCES "Folder"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "File" ADD CONSTRAINT "File_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "File" ADD CONSTRAINT "File_folderId_fkey" FOREIGN KEY ("folderId") REFERENCES "Folder"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "FileVersion" ADD CONSTRAINT "FileVersion_fileId_fkey" FOREIGN KEY ("fileId") REFERENCES "File"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Day" ADD CONSTRAINT "Day_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+</file>
+
+<file path="backend/prisma/migrations/migration_lock.toml">
+# Please do not edit this file manually
+# It should be added in your version-control system (e.g., Git)
+provider = "postgresql"
+</file>
+
+<file path="backend/src/controllers/fileVersion.controller.ts">
+import { Request, Response } from "express";
+import prisma from "../database/prisma.js";
+
+import {
+  createFileVersion,
+  getFileVersions,
+  restoreFileVersion,
+} from "../services/fileVersion.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export const createFileVersionController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId; // ✅ ADDED: Get user ID
+    const { fileId, content } = req.body;
+
+    // ✅ ADDED: Verify file ownership
+    const file = await prisma.file.findFirst({
+      where: {
+        id: fileId,
+        folder: {
+          project: {
+            ownerId: userId,
+          },
+        },
+      },
+    });
+
+    if (!file) {
+      throw new Error("File not found");
+    }
+
+    const version = await createFileVersion(
+      fileId,
+      content
+    );
+
+    return successResponse(
+      res,
+      201,
+      "Version created successfully",
+      version
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to create version"
+    );
+  }
+};
+
+export const getFileVersionsController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const fileId = req.params.fileId as string;
+
+    const versions = await getFileVersions(
+      userId,
+      fileId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Versions fetched successfully",
+      versions
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch versions"
+    );
+  }
+};
+
+export const restoreFileVersionController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const fileId = req.params.fileId as string;
+    const versionId = req.params.versionId as string;
+
+    const version = await restoreFileVersion(
+      userId,
+      fileId,
+      versionId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Version restored successfully",
+      version
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to restore version"
+    );
+  }
+};
+</file>
+
+<file path="backend/src/controllers/folder.controller.ts">
+import { Request, Response } from "express";
+
+import {
+  createFolder,
+  getFolders,
+  getFolder,
+  updateFolder,
+  deleteFolder,
+} from "../services/folder.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export const createFolderController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.projectId as string;
+
+    const folder = await createFolder(
+      userId,
+      projectId,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      201,
+      "Folder created successfully",
+      folder
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to create folder"
+    );
+  }
+};
+
+export const getFoldersController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.projectId as string;
+
+    const folders = await getFolders(
+      userId,
+      projectId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Folders fetched successfully",
+      folders
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch folders"
+    );
+  }
+};
+
+export const getFolderController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const folderId = req.params.id as string;
+
+    const folder = await getFolder(
+      userId,
+      folderId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Folder fetched successfully",
+      folder
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 404, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch folder"
+    );
+  }
+};
+
+export const updateFolderController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const folderId = req.params.id as string;
+
+    const folder = await updateFolder(
+      userId,
+      folderId,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Folder updated successfully",
+      folder
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+     500,
+      "Failed to update folder"
+    );
+  }
+};
+
+export const deleteFolderController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const folderId = req.params.id as string;
+
+    await deleteFolder(
+      userId,
+      folderId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Folder deleted successfully"
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(res, 400, error.message);
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to delete folder"
+    );
+  }
+};
+</file>
+
+<file path="backend/src/controllers/tree.controller.ts">
+import { Request, Response } from "express";
+
+import { getProjectTree } from "../services/tree.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export const getProjectTreeController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.projectId as string;
+
+    const tree = await getProjectTree(
+      userId,
+      projectId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Project tree fetched successfully",
+      tree
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch project tree"
+    );
+  }
+};
+</file>
+
+<file path="backend/src/routes/auth.routes.ts">
+import { Router } from "express";
+import {
+    register,
+    login,
+} from "../controllers/auth.controller.js";
+
+const router = Router();
+
+router.post("/register", register);
+router.post("/login", login);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/day.routes.ts">
+import { Router } from "express";
+import {
+    createDay,
+    getDays,
+    getToday,
+    updateDayController,
+} from "../controllers/day.controller.js";
+import { authenticate } from "../middleware/auth.middleware.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+router.post("/", createDay);
+
+router.get("/", getDays);
+
+router.get("/today", getToday);
+
+router.patch("/:id", updateDayController);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/fileVersion.routes.ts">
+import { Router } from "express";
+
+import { authenticate } from "../middleware/auth.middleware.js";
+
+import {
+  createFileVersionController,
+  getFileVersionsController,
+  restoreFileVersionController,
+} from "../controllers/fileVersion.controller.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+router.post(
+  "/files/version",
+  createFileVersionController
+);
+
+router.get(
+  "/files/:fileId/versions",
+  getFileVersionsController
+);
+
+router.post(
+  "/files/:fileId/versions/:versionId/restore",
+  restoreFileVersionController
+);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/folder.routes.ts">
+import { Router } from "express";
+
+import { authenticate } from "../middleware/auth.middleware.js";
+
+import {
+  createFolderController,
+  getFoldersController,
+  getFolderController,
+  updateFolderController,
+  deleteFolderController,
+} from "../controllers/folder.controller.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+router.post(
+  "/projects/:projectId/folders",
+  createFolderController
+);
+
+router.get(
+  "/projects/:projectId/folders",
+  getFoldersController
+);
+
+router.get(
+  "/folders/:id",
+  getFolderController
+);
+
+router.patch(
+  "/folders/:id",
+  updateFolderController
+);
+
+router.delete(
+  "/folders/:id",
+  deleteFolderController
+);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/health.routes.ts">
+import { Router } from "express";
+import { healthCheck } from "../controllers/health.controller.js";
+
+const router = Router();
+
+router.get("/", healthCheck);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/project.routes.ts">
+import { Router } from "express";
+
+import { authenticate } from "../middleware/auth.middleware.js";
+
+import {
+  createProjectController,
+  getProjectsController,
+  getProjectController,
+  updateProjectController,
+  deleteProjectController,
+} from "../controllers/project.controller.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+router.post("/", createProjectController);
+
+router.get("/", getProjectsController);
+
+router.get("/:id", getProjectController);
+
+router.patch("/:id", updateProjectController);
+
+router.delete("/:id", deleteProjectController);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/tree.routes.ts">
+import { Router } from "express";
+
+import { authenticate } from "../middleware/auth.middleware.js";
+
+import { getProjectTreeController } from "../controllers/tree.controller.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+router.get(
+  "/projects/:projectId/tree",
+  getProjectTreeController
+);
+
+export default router;
+</file>
+
+<file path="backend/src/services/auth.service.ts">
+import prisma from "../database/prisma.js";
+import bcrypt from "bcrypt";
+
+export async function registerUser(
+    name: string,
+    email: string,
+    password: string
+) {
+    const existingUser = await prisma.user.findUnique({
+        where: {
+            email,
+        },
+    });
+
+    if (existingUser) {
+        throw new Error("Email already exists");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+    data: {
+        name,
+        email,
+        password: hashedPassword,
+    },
+    select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+    },
+});
+
+return user;
+
+}
+
+import { generateToken } from "../utils/jwt.js";
+
+export async function loginUser(
+    email: string,
+    password: string
+) {
+const user = await prisma.user.findUnique({
+    where: {
+        email,
+    },
+    select: {
+        id: true,
+        name: true,
+        email: true,
+        password: true,
+    },
+});
+
+    if (!user) {
+        throw new Error("Invalid email or password");
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+        throw new Error("Invalid email or password");
+    }
+
+    const token = generateToken(user.id);
+
+    return {
+        token,
+        user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+        },
+    };
+}
+</file>
+
+<file path="backend/src/services/day.service.ts">
+import prisma from "../database/prisma.js";
+
+export async function createTodayDay(userId: string, title?: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // ✅ Check if user exists first
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const existingDay = await prisma.day.findUnique({
+    where: {
+      userId_date: {
+        userId,
+        date: today,
+      },
+    },
+  });
+
+  if (existingDay) {
+    return {
+      created: false,
+      day: existingDay,
+    };
+  }
+
+  const lastDay = await prisma.day.findFirst({
+    where: {
+      userId,
+    },
+    orderBy: {
+      dayNumber: "desc",
+    },
+  });
+
+  const nextDayNumber = lastDay ? lastDay.dayNumber + 1 : 1;
+
+  const day = await prisma.day.create({
+    data: {
+      dayNumber: nextDayNumber,
+      title: title || `Day ${nextDayNumber}`,
+      date: today,
+      userId,
+    },
+  });
+
+  return {
+    created: true,
+    day,
+  };
+}
+
+export async function getAllDays(userId: string) {
+  // ✅ Verify user exists
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return prisma.day.findMany({
+    where: {
+      userId,
+    },
+    orderBy: {
+      dayNumber: "asc",
+    },
+  });
+}
+
+export async function getTodayDay(userId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // ✅ Verify user exists
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return prisma.day.findUnique({
+    where: {
+      userId_date: {
+        userId,
+        date: today,
+      },
+    },
+  });
+}
+
+export async function updateDay(
+  userId: string,
+  dayId: string,
+  data: {
+    title?: string;
+    studyTime?: number;
+    status?: "ACTIVE" | "COMPLETED" | "SKIPPED";
+  }
+) {
+  const day = await prisma.day.findFirst({
+    where: {
+      id: dayId,
+      userId,
+    },
+  });
+
+  if (!day) {
+    throw new Error("Day not found");
+  }
+
+  if (data.studyTime !== undefined && data.studyTime < 0) {
+    throw new Error("Study time cannot be negative");
+  }
+
+  return prisma.day.update({
+    where: {
+      id: dayId,
+    },
+    data,
+  });
+}
+</file>
+
+<file path="backend/src/services/fileVersion.service.ts">
+import prisma from "../database/prisma.js";
+
+export const createFileVersion = async (
+  fileId: string,
+  content: string
+) => {
+  const latest = await prisma.fileVersion.findFirst({
+    where: {
+      fileId,
+    },
+    orderBy: {
+      version: "desc",
+    },
+  });
+
+  const version = latest ? latest.version + 1 : 1;
+
+  return prisma.fileVersion.create({
+    data: {
+      fileId,
+      content,
+      version,
+    },
+  });
+};
+
+export const getFileVersions = async (
+  userId: string,
+  fileId: string
+) => {
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      folder: {
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  return prisma.fileVersion.findMany({
+    where: {
+      fileId,
+    },
+    orderBy: {
+      version: "desc",
+    },
+  });
+};
+
+export const restoreFileVersion = async (
+  userId: string,
+  fileId: string,
+  versionId: string
+) => {
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      folder: {
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  const version = await prisma.fileVersion.findFirst({
+    where: {
+      id: versionId,
+      fileId,
+    },
+  });
+
+  if (!version) {
+    throw new Error("Version not found");
+  }
+
+  await prisma.file.update({
+    where: {
+      id: fileId,
+    },
+    data: {
+      content: version.content,
+    },
+  });
+
+  return version;
+};
+</file>
+
+<file path="backend/src/services/user.service.ts">
+import prisma from "../database/prisma.js";
+
+export async function getUsers() {
+    const users = await prisma.user.findMany({
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+        },
+    });
+
+    return users;
+}
+</file>
+
+<file path="backend/src/utils/jwt.ts">
+import jwt from "jsonwebtoken";
+
+const JWT_SECRET = process.env.JWT_SECRET!;
+
+export function generateToken(userId: string) {
+    return jwt.sign(
+        { userId },
+        JWT_SECRET,
+        {
+            expiresIn: "7d",
+        }
+    );
+}
+
+export function verifyToken(token: string) {
+    return jwt.verify(token, JWT_SECRET);
+}
+</file>
+
+<file path="backend/src/utils/response.ts">
+import { Response } from "express";
+
+export function successResponse(
+  res: Response,
+  statusCode: number,
+  message: string,
+  data?: unknown
+) {
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data,
+  });
+}
+
+export function errorResponse(
+  res: Response,
+  statusCode: number,
+  message: string
+) {
+  return res.status(statusCode).json({
+    success: false,
+    message,
+  });
+}
+</file>
+
+<file path="backend/.gitignore">
+node_modules
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+</file>
+
+<file path="backend/prisma.config.ts">
+// backend/prisma.config.ts
+import { defineConfig } from "prisma/config";
+import { config } from "dotenv";
+
+// Explicitly load environment variables from .env file
+config();
+
+// Verify DATABASE_URL is set
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL environment variable is not set. Please check your .env file.");
+}
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+});
+</file>
+
+<file path="docs/api.md">
+
+</file>
+
+<file path="docs/architecture.md">
+
+</file>
+
+<file path="docs/database.md">
+
+</file>
+
+<file path="docs/roadmap.md">
+
+</file>
+
+<file path="frontend/public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="frontend/public/icons.svg">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+</file>
+
+<file path="frontend/src/api/axios.ts">
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+export default api;
+</file>
+
+<file path="frontend/src/components/Dashboard/CreateProjectModal.tsx">
+import { useState } from "react";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (
+    name: string,
+    description: string
+  ) => Promise<void>;
+}
+
+const CreateProjectModal = ({
+  open,
+  onClose,
+  onCreate,
+}: Props) => {
+  const [name, setName] = useState("");
+  const [description, setDescription] =
+    useState("");
+  const [loading, setLoading] =
+    useState(false);
+
+  if (!open) return null;
+
+  const handleSubmit = async () => {
+    if (!name.trim()) return;
+
+    setLoading(true);
+
+    try {
+      await onCreate(name, description);
+
+      setName("");
+      setDescription("");
+
+      onClose();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+      <div className="w-[450px] rounded-lg bg-[#1e1e1e] p-6 text-white">
+        <h2 className="mb-6 text-2xl font-bold">
+          Create Project
+        </h2>
+
+        <input
+          className="mb-4 w-full rounded border border-zinc-700 bg-zinc-900 p-3"
+          placeholder="Project Name"
+          value={name}
+          onChange={(e) =>
+            setName(e.target.value)
+          }
+        />
+
+        <textarea
+          className="mb-6 h-32 w-full rounded border border-zinc-700 bg-zinc-900 p-3"
+          placeholder="Description"
+          value={description}
+          onChange={(e) =>
+            setDescription(e.target.value)
+          }
+        />
+
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={onClose}
+            className="rounded bg-zinc-700 px-4 py-2"
+          >
+            Cancel
+          </button>
+
+          <button
+            disabled={loading}
+            onClick={handleSubmit}
+            className="rounded bg-blue-600 px-4 py-2"
+          >
+            {loading
+              ? "Creating..."
+              : "Create"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CreateProjectModal;
+</file>
+
+<file path="frontend/src/components/Dashboard/Navbar.tsx">
+const Navbar = () => {
+  return (
+    <div className="flex h-16 items-center justify-between border-b px-6">
+      <h1 className="text-2xl font-bold">
+        StudyOS
+      </h1>
+
+      <button className="rounded bg-red-500 px-4 py-2 text-white">
+        Logout
+      </button>
+    </div>
+  );
+};
+
+export default Navbar;
+</file>
+
+<file path="frontend/src/components/Dashboard/ProjectCard.tsx">
+import type { Project } from "../../types/project";
+
+interface Props {
+  project: Project;
+  onClick: () => void;
+}
+
+const ProjectCard = ({
+  project,
+  onClick,
+}: Props) => {
+  return (
+    <div
+      onClick={onClick}
+      className="cursor-pointer rounded-lg border p-5 transition hover:shadow-lg"
+    >
+      <h2 className="text-xl font-semibold">
+        {project.name}
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-500">
+        {project.description}
+      </p>
+    </div>
+  );
+};
+
+export default ProjectCard;
+</file>
+
+<file path="frontend/src/components/Dashboard/ProjectGrid.tsx">
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import ProjectCard from "./ProjectCard";
+import CreateProjectModal from "./CreateProjectModal";
+
+import {
+  createProject,
+  getProjects,
+} from "../../services/projectApi";
+
+import type { Project } from "../../types/project";
+
+const ProjectGrid = () => {
+  const navigate = useNavigate();
+
+  const [projects, setProjects] =
+    useState<Project[]>([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [open, setOpen] =
+    useState(false);
+
+  const loadProjects = async () => {
+    try {
+      const data = await getProjects();
+      setProjects(data);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProjects();
+  }, []);
+
+  const handleCreate = async (
+    name: string,
+    description: string
+  ) => {
+    await createProject(name, description);
+    await loadProjects();
+  };
+
+  if (loading) {
+    return (
+      <div className="text-zinc-400">
+        Loading...
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="grid grid-cols-4 gap-6">
+        {projects.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            onClick={() =>
+              navigate(
+                `/workspace/${project.id}`
+              )
+            }
+          />
+        ))}
+
+        <button
+          onClick={() => setOpen(true)}
+          className="flex h-40 items-center justify-center rounded-lg border-2 border-dashed border-zinc-600 text-5xl text-zinc-400 transition hover:border-blue-500 hover:text-blue-500"
+        >
+          +
+        </button>
+      </div>
+
+      <CreateProjectModal
+        open={open}
+        onClose={() => setOpen(false)}
+        onCreate={handleCreate}
+      />
+    </>
+  );
+};
+
+export default ProjectGrid;
+</file>
+
+<file path="frontend/src/components/Editor/Tabs.tsx">
+import { useEditor } from "../../context/EditorContext";
+
+const Tabs = () => {
+  const {
+    openFiles,
+    activeFile,
+    setActiveFile,
+  } = useEditor();
+
+  if (openFiles.length === 0) {
+    return (
+      <div className="flex h-10 items-center border-b border-zinc-700 bg-[#252526] px-4 text-sm text-zinc-400">
+        No file open
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-10 border-b border-zinc-700 bg-[#252526]">
+      {openFiles.map((file) => (
+        <button
+          key={file.id}
+          onClick={() => setActiveFile(file)}
+          className={`border-r border-zinc-700 px-4 text-sm ${
+            activeFile?.id === file.id
+              ? "bg-[#1e1e1e] text-white"
+              : "bg-[#2d2d2d] text-zinc-400"
+          }`}
+        >
+          {file.name}.{file.extension}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export default Tabs;
+</file>
+
+<file path="frontend/src/components/journey/calendar/CalendarCell.tsx">
+import type { Day } from "../../../services/dayService";
+
+interface CalendarCellProps {
+  day: number | null;
+  currentDate: Date;
+  days: Day[];
+  selectedDay: Day | null;
+  onSelect: (day: Day) => void;
+}
+
+function CalendarCell({
+  day,
+  currentDate,
+  days,
+  selectedDay,
+  onSelect,
+}: CalendarCellProps) {
+  if (day === null) {
+    return <div className="aspect-square" />;
+  }
+
+  const today = new Date();
+
+  const isToday =
+    today.getDate() === day &&
+    today.getMonth() === currentDate.getMonth() &&
+    today.getFullYear() === currentDate.getFullYear();
+
+  const studyDay = days.find((d) => {
+    const date = new Date(d.date);
+
+    return (
+      date.getDate() === day &&
+      date.getMonth() === currentDate.getMonth() &&
+      date.getFullYear() === currentDate.getFullYear()
+    );
+  });
+
+  const isSelected =
+    studyDay !== undefined &&
+    selectedDay !== null &&
+    studyDay.id === selectedDay.id;
+
+  let statusClasses =
+    "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700";
+
+  if (studyDay) {
+    switch (studyDay.status) {
+      case "COMPLETED":
+        statusClasses =
+          "border-green-600 bg-green-950/40 text-green-200 hover:border-green-500";
+        break;
+
+      case "ACTIVE":
+        statusClasses =
+          "border-blue-600 bg-blue-950/40 text-blue-200 hover:border-blue-500";
+        break;
+
+      case "INCOMPLETE":
+        statusClasses =
+          "border-red-600 bg-red-950/40 text-red-200 hover:border-red-500";
+        break;
+    }
+  }
+
+  if (isToday) {
+    statusClasses =
+      "border-yellow-500 bg-yellow-500/20 text-yellow-100";
+  }
+
+  if (isSelected) {
+    statusClasses =
+      "border-2 border-blue-500 bg-blue-600 text-white";
+  }
+
+  return (
+    <button
+      onClick={() => {
+        if (studyDay) {
+          onSelect(studyDay);
+        }
+      }}
+      className={`aspect-square rounded-xl border transition-all duration-200 ${statusClasses}`}
+    >
+      <div className="flex h-full flex-col items-center justify-center gap-2">
+        <span className="text-base font-semibold">
+          {day}
+        </span>
+
+        {studyDay && (
+          <div
+            className={`h-2.5 w-2.5 rounded-full ${
+              studyDay.status === "COMPLETED"
+                ? "bg-green-400"
+                : studyDay.status === "ACTIVE"
+                ? "bg-blue-400"
+                : "bg-red-400"
+            }`}
+          />
+        )}
+      </div>
+    </button>
+  );
+}
+
+export default CalendarCell;
+</file>
+
+<file path="frontend/src/components/journey/calendar/CalendarLegend.tsx">
+function CalendarLegend() {
+  return (
+    <div className="mt-8 flex flex-wrap gap-6 text-sm">
+
+      <div className="flex items-center gap-2">
+        <div className="h-3 w-3 rounded-full bg-green-500" />
+        <span className="text-zinc-400">
+          Completed
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="h-3 w-3 rounded-full bg-orange-500" />
+        <span className="text-zinc-400">
+          Active
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="h-3 w-3 rounded-full bg-red-500" />
+        <span className="text-zinc-400">
+          Incomplete
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="h-3 w-3 rounded-full bg-blue-500" />
+        <span className="text-zinc-400">
+          Today
+        </span>
+      </div>
+
+    </div>
+  );
+}
+
+export default CalendarLegend;
+</file>
+
+<file path="frontend/src/components/journey/calendar/calendarUtils.ts">
+export function getDaysInMonth(
+  year: number,
+  month: number
+) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+export function getFirstDayOfMonth(
+  year: number,
+  month: number
+) {
+  return new Date(year, month, 1).getDay();
+}
+
+export function buildCalendar(
+  year: number,
+  month: number
+) {
+  const totalDays = getDaysInMonth(year, month);
+  const firstDay = getFirstDayOfMonth(year, month);
+
+  const cells: (number | null)[] = [];
+
+  for (let i = 0; i < firstDay; i++) {
+    cells.push(null);
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    cells.push(day);
+  }
+
+  while (cells.length % 7 !== 0) {
+    cells.push(null);
+  }
+
+  return cells;
+}
+</file>
+
+<file path="frontend/src/components/journey/CreateDayModal.tsx">
+import { useState } from "react";
+import { X } from "lucide-react";
+
+interface CreateDayModalProps {
+  open: boolean;
+  onClose: () => void;
+  onCreate: () => void; // ✅ FIXED: Removed title parameter
+}
+
+function CreateDayModal({ open, onClose, onCreate }: CreateDayModalProps) {
+  const [title, setTitle] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onCreate(); // ✅ Call without title
+    setTitle("");
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-md rounded-lg bg-[#1e1e1e] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-white">Create New Day</h2>
+          <button
+            onClick={onClose}
+            className="text-zinc-400 hover:text-white"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4">
+          <p className="mb-4 text-sm text-zinc-400">
+            The day will be automatically titled with the next day number.
+          </p>
+
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="flex-1 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Create Day
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded bg-zinc-700 px-4 py-2 text-white hover:bg-zinc-600"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default CreateDayModal;
+</file>
+
+<file path="frontend/src/components/journey/JourneyHeader.tsx">
+import Button from "../ui/Button";
+
+interface JourneyHeaderProps {
+  onCreate: () => void;
+}
+
+function JourneyHeader({
+  onCreate,
+}: JourneyHeaderProps) {
+  return (
+    <div className="mb-8 flex items-center justify-between">
+
+      <div>
+
+        <h1 className="text-4xl font-bold text-white">
+          Journey
+        </h1>
+
+        <p className="mt-2 text-zinc-500">
+          Every study day in one place.
+        </p>
+
+      </div>
+
+      <Button onClick={onCreate}>
+        + New Day
+      </Button>
+
+    </div>
+  );
+}
+
+export default JourneyHeader;
+</file>
+
+<file path="frontend/src/components/journey/MainCalendar.tsx">
+import { useMemo, useState } from "react";
+
+import {
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import type { Day } from "../../services/dayService";
+
+import CalendarCell from "./calendar/CalendarCell";
+import CalendarLegend from "./calendar/CalendarLegend";
+import { buildCalendar } from "./calendar/calendarUtils";
+
+interface MainCalendarProps {
+  days: Day[];
+  selectedDay: Day | null;
+  onSelect: (day: Day) => void;
+}
+
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const weekDays = [
+  "Sun",
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+];
+
+function MainCalendar({
+  days,
+  selectedDay,
+  onSelect,
+}: MainCalendarProps) {
+  const today = new Date();
+
+  const [currentDate, setCurrentDate] = useState(
+    new Date(today.getFullYear(), today.getMonth(), 1)
+  );
+
+  const cells = useMemo(() => {
+    return buildCalendar(
+      currentDate.getFullYear(),
+      currentDate.getMonth()
+    );
+  }, [currentDate]);
+
+  function previousMonth() {
+    setCurrentDate(
+      new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() - 1,
+        1
+      )
+    );
+  }
+
+  function nextMonth() {
+    setCurrentDate(
+      new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() + 1,
+        1
+      )
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+      <div className="mb-8 flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-white">
+          {months[currentDate.getMonth()]}{" "}
+          {currentDate.getFullYear()}
+        </h2>
+
+        <div className="flex gap-2">
+          <button
+            onClick={previousMonth}
+            className="rounded-lg border border-zinc-700 p-2 text-zinc-300 transition hover:border-blue-500"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <button
+            onClick={nextMonth}
+            className="rounded-lg border border-zinc-700 p-2 text-zinc-300 transition hover:border-blue-500"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-4 grid grid-cols-7 gap-3">
+        {weekDays.map((day) => (
+          <div
+            key={day}
+            className="text-center text-sm font-medium text-zinc-500"
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-3">
+        {cells.map((day, index) => (
+          <CalendarCell
+            key={index}
+            day={day}
+            currentDate={currentDate}
+            days={days}
+            selectedDay={selectedDay}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+
+      <CalendarLegend />
+    </div>
+  );
+}
+
+export default MainCalendar;
+</file>
+
+<file path="frontend/src/components/journey/SelectedDayCard.tsx">
+import type { Day } from "../../services/dayService";
+
+import StatusBadge from "./StatusBadge";
+
+interface SelectedDayCardProps {
+  day: Day | null;
+}
+
+function SelectedDayCard({
+  day,
+}: SelectedDayCardProps) {
+  if (!day) {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+        <h2 className="text-2xl font-bold text-white">
+          Selected Day
+        </h2>
+
+        <div className="mt-12 flex flex-col items-center justify-center text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-zinc-800 bg-zinc-950">
+            <span className="text-2xl">📅</span>
+          </div>
+
+          <p className="text-lg font-medium text-white">
+            No Day Selected
+          </p>
+
+          <p className="mt-2 text-sm text-zinc-500">
+            Select a study day from the calendar.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const studyDate = new Date(day.date);
+
+  return (
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-zinc-500">
+            Study Day
+          </p>
+
+          <h2 className="mt-1 text-3xl font-bold text-white">
+            Day {day.dayNumber}
+          </h2>
+        </div>
+
+        <StatusBadge status={day.status === "SKIPPED" ? "INCOMPLETE" : day.status} />
+      </div>
+
+      <div className="mt-8 space-y-6">
+        <div>
+          <p className="text-sm text-zinc-500">
+            Topic
+          </p>
+
+          <p className="mt-1 text-lg font-medium text-white">
+            {day.title}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+            <p className="text-xs uppercase tracking-wide text-zinc-500">
+              Study Time
+            </p>
+
+            <p className="mt-2 text-2xl font-bold text-white">
+              {day.studyTime}
+            </p>
+
+            <p className="text-sm text-zinc-500">
+              minutes
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+            <p className="text-xs uppercase tracking-wide text-zinc-500">
+              Date
+            </p>
+
+            <p className="mt-2 text-lg font-semibold text-white">
+              {studyDate.toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Progress
+          </p>
+
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-800">
+            <div
+              className={`h-full rounded-full ${
+                day.status === "COMPLETED"
+                  ? "w-full bg-green-500"
+                  : day.status === "ACTIVE"
+                  ? "w-1/2 bg-blue-500"
+                  : "w-1/4 bg-red-500"
+              }`}
+            />
+          </div>
+
+          <p className="mt-2 text-sm text-zinc-500">
+            {day.status}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default SelectedDayCard;
+</file>
+
+<file path="frontend/src/components/journey/StatusBadge.tsx">
+interface StatusBadgeProps {
+  status: "ACTIVE" | "COMPLETED" | "INCOMPLETE";
+}
+
+function StatusBadge({
+  status,
+}: StatusBadgeProps) {
+  const colors = {
+    ACTIVE:
+      "bg-blue-500/15 text-blue-400 border-blue-500/30",
+
+    COMPLETED:
+      "bg-green-500/15 text-green-400 border-green-500/30",
+
+    INCOMPLETE:
+      "bg-red-500/15 text-red-400 border-red-500/30",
+  };
+
+  return (
+    <span
+      className={`rounded-full border px-3 py-1 text-xs font-medium ${colors[status]}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+export default StatusBadge;
+</file>
+
+<file path="frontend/src/components/ui/Button.tsx">
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement> {
+  children: ReactNode;
+  variant?: "primary" | "secondary";
+}
+
+function Button({
+  children,
+  variant = "primary",
+  className = "",
+  ...props
+}: ButtonProps) {
+  const styles =
+    variant === "primary"
+      ? "bg-blue-600 hover:bg-blue-700 text-white"
+      : "bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700";
+
+  return (
+    <button
+      {...props}
+      className={`
+        inline-flex
+        items-center
+        justify-center
+        rounded-xl
+        px-5
+        py-2.5
+        text-sm
+        font-medium
+        transition-all
+        duration-200
+        focus:outline-none
+        focus:ring-2
+        focus:ring-blue-500
+        disabled:cursor-not-allowed
+        disabled:opacity-50
+        ${styles}
+        ${className}
+      `}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default Button;
+</file>
+
+<file path="frontend/src/components/ProtectedRoute.tsx">
+import { Navigate } from "react-router-dom";
+import type { ReactNode } from "react";
+
+interface ProtectedRouteProps {
+  children: ReactNode;
+}
+
+function ProtectedRoute({ children }: ProtectedRouteProps) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+export default ProtectedRoute;
+</file>
+
+<file path="frontend/src/context/EditorContext.tsx">
+import {
+  createContext,
+  useContext,
+  useState,
+} from "react";
+
+interface OpenFile {
+  id: string;
+  name: string;
+  extension: string;
+  content: string;
+}
+
+interface EditorContextType {
+  openFiles: OpenFile[];
+  activeFile: OpenFile | null;
+
+  openFile: (file: OpenFile) => void;
+
+  setActiveFile: (file: OpenFile) => void;
+
+  updateContent: (
+    id: string,
+    content: string
+  ) => void;
+}
+
+const EditorContext =
+  createContext<EditorContextType | null>(
+    null
+  );
+
+export const EditorProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [openFiles, setOpenFiles] =
+    useState<OpenFile[]>([]);
+
+  const [activeFile, setActiveFile] =
+    useState<OpenFile | null>(null);
+
+  const openFile = (file: OpenFile) => {
+    const exists = openFiles.find(
+      (f) => f.id === file.id
+    );
+
+    if (!exists) {
+      setOpenFiles((prev) => [...prev, file]);
+    }
+
+    setActiveFile(file);
+  };
+
+  const updateContent = (
+    id: string,
+    content: string
+  ) => {
+    setOpenFiles((prev) =>
+      prev.map((f) =>
+        f.id === id
+          ? {
+              ...f,
+              content,
+            }
+          : f
+      )
+    );
+
+    if (activeFile?.id === id) {
+      setActiveFile({
+        ...activeFile,
+        content,
+      });
+    }
+  };
+
+  return (
+    <EditorContext.Provider
+      value={{
+        openFiles,
+        activeFile,
+        openFile,
+        setActiveFile,
+        updateContent,
+      }}
+    >
+      {children}
+    </EditorContext.Provider>
+  );
+};
+
+export const useEditor = () => {
+  const context =
+    useContext(EditorContext);
+
+  if (!context) {
+    throw new Error(
+      "useEditor must be used inside EditorProvider"
+    );
+  }
+
+  return context;
+};
+</file>
+
+<file path="frontend/src/hooks/useExplorer.ts">
+import { useCallback, useEffect, useState } from "react";
+import { getProjectTree } from "../services/explorerApi";
+import type { TreeFolder } from "../services/explorerApi";
+import { createFolder, renameFolder, deleteFolder } from "../services/folderApi";
+import { createFile, renameFile, deleteFile } from "../services/fileApi";
+
+export function useExplorer(projectId: string | null) {
+  const [tree, setTree] = useState<TreeFolder[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [openFolders, setOpenFolders] = useState<Set<string>>(new Set());
+
+  const refresh = useCallback(async () => {
+    if (!projectId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getProjectTree(projectId);
+      setTree(data);
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message || "Failed to load project files"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  function toggleFolder(folderId: string) {
+    setOpenFolders((prev) => {
+      const next = new Set(prev);
+      if (next.has(folderId)) {
+        next.delete(folderId);
+      } else {
+        next.add(folderId);
+      }
+      return next;
+    });
+  }
+
+  function selectFile(fileId: string) {
+    setSelectedFileId(fileId);
+  }
+
+  async function addFolder(parentId: string | null, name: string) {
+    if (!projectId) return;
+    await createFolder(projectId, { name, parentId });
+    await refresh();
+  }
+
+  async function addFile(
+    folderId: string,
+    name: string,
+    extension: string
+  ) {
+    await createFile(folderId, { name, extension });
+    await refresh();
+  }
+
+  async function removeFolder(folderId: string) {
+    await deleteFolder(folderId);
+    await refresh();
+  }
+
+  async function removeFile(fileId: string) {
+    await deleteFile(fileId);
+    await refresh();
+  }
+
+  async function updateFolderName(folderId: string, name: string) {
+    await renameFolder(folderId, name);
+    await refresh();
+  }
+
+  async function updateFileName(fileId: string, name: string) {
+    await renameFile(fileId, name);
+    await refresh();
+  }
+
+  return {
+    tree,
+    loading,
+    error,
+    refresh,
+    openFolders,
+    toggleFolder,
+    selectedFileId,
+    selectFile,
+    addFolder,
+    addFile,
+    removeFolder,
+    removeFile,
+    updateFolderName,
+    updateFileName,
+  };
+}
+</file>
+
+<file path="frontend/src/layouts/Journey.tsx">
+
+</file>
+
+<file path="frontend/src/pages/Favorites.tsx">
+import DashboardLayout from "../components/layout/DashboardLayout";
+
+function Favorites() {
+  return (
+    <DashboardLayout>
+      <h1 className="text-4xl font-bold text-white">
+        Favorites
+      </h1>
+
+      <p className="mt-2 text-zinc-500">
+        Your favorite files.
+      </p>
+    </DashboardLayout>
+  );
+}
+
+export default Favorites;
+</file>
+
+<file path="frontend/src/pages/Journey.tsx">
+import { useEffect, useState } from "react";
+
+import DashboardLayout from "../components/layout/DashboardLayout";
+
+import JourneyHeader from "../components/journey/JourneyHeader";
+import CreateDayModal from "../components/journey/CreateDayModal";
+import MainCalendar from "../components/journey/MainCalendar";
+import SelectedDayCard from "../components/journey/SelectedDayCard";
+
+import {
+  createDay,
+  getAllDays,
+  type Day,
+} from "../services/dayService";
+
+function Journey() {
+  const [days, setDays] = useState<Day[]>([]);
+  const [selectedDay, setSelectedDay] = useState<Day | null>(null);
+  const [open, setOpen] = useState(false);
+
+  async function loadDays() {
+    try {
+      const data = await getAllDays();
+
+      setDays(data);
+
+      setSelectedDay((prev) => {
+        if (prev) {
+          const updated = data.find((d) => d.id === prev.id);
+          return updated ?? prev;
+        }
+
+        return data.length > 0 ? data[0] : null;
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  // ✅ FIXED: Removed title parameter - backend auto-generates it
+  async function handleCreate() {
+    try {
+      await createDay(); // No title parameter needed
+
+      await loadDays();
+
+      setOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  useEffect(() => {
+    loadDays();
+  }, []);
+
+  return (
+    <DashboardLayout>
+      <JourneyHeader
+        onCreate={() => setOpen(true)}
+      />
+
+      <CreateDayModal
+        open={open}
+        onClose={() => setOpen(false)}
+        onCreate={handleCreate} // ✅ Pass without title parameter
+      />
+
+      <div className="grid grid-cols-12 gap-6">
+        <div className="col-span-4">
+          <SelectedDayCard
+            day={selectedDay}
+          />
+        </div>
+
+        <div className="col-span-8">
+          <MainCalendar
+            days={days}
+            selectedDay={selectedDay}
+            onSelect={setSelectedDay}
+          />
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+export default Journey;
+</file>
+
+<file path="frontend/src/pages/Register.tsx">
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { registerUser } from "../api/auth";
+import type { RegisterData } from "../types/auth";
+
+function Register() {
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterData>();
+
+  const onSubmit = async (data: RegisterData) => {
+    try {
+      await registerUser(data);
+
+      alert("Registration Successful");
+
+      navigate("/");
+    } catch (error: any) {
+      alert(
+        error.response?.data?.message ||
+          "Registration failed"
+      );
+    }
+  };
+
+  return (
+    <div
+      style={{
+        maxWidth: "400px",
+        margin: "50px auto",
+      }}
+    >
+      <h1>Register</h1>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <input
+          placeholder="Name"
+          {...register("name", {
+            required: "Name is required",
+          })}
+        />
+
+        <p>{errors.name?.message}</p>
+
+        <input
+          placeholder="Email"
+          {...register("email", {
+            required: "Email is required",
+          })}
+        />
+
+        <p>{errors.email?.message}</p>
+
+        <input
+          type="password"
+          placeholder="Password"
+          {...register("password", {
+            required: "Password is required",
+            minLength: {
+              value: 6,
+              message: "Minimum 6 characters",
+            },
+          })}
+        />
+
+        <p>{errors.password?.message}</p>
+
+        <button disabled={isSubmitting}>
+          {isSubmitting ? "Registering..." : "Register"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default Register;
+</file>
+
+<file path="frontend/src/pages/Settings.tsx">
+import DashboardLayout from "../components/layout/DashboardLayout";
+
+function Settings() {
+  return (
+    <DashboardLayout>
+      <h1 className="text-4xl font-bold text-white">
+        Settings
+      </h1>
+
+      <p className="mt-2 text-zinc-500">
+        Application settings.
+      </p>
+    </DashboardLayout>
+  );
+}
+
+export default Settings;
+</file>
+
+<file path="frontend/src/services/dayService.ts">
+import api from "../api/axios";
+
+export interface Day {
+  id: string;
+  dayNumber: number;
+  title: string;
+  date: string;
+  studyTime: number;
+  status: "ACTIVE" | "COMPLETED" | "SKIPPED"; // ✅ FIXED: Changed INCOMPLETE to SKIPPED
+}
+
+import type { ApiResponse } from "../types/api";
+
+export async function getAllDays() {
+  const res = await api.get<ApiResponse<Day[]>>("/days");
+
+  return res.data.data;
+}
+
+export async function getTodayDay() {
+  const res = await api.get<ApiResponse<Day>>("/days/today");
+
+  return res.data.data;
+}
+
+export async function createDay(title?: string) {
+  const res = await api.post<ApiResponse<Day>>("/days", {
+    title,
+  });
+
+  return res.data.data;
+}
+
+export async function updateDay(
+  id: string,
+  data: Partial<Day>
+) {
+  const res = await api.patch<ApiResponse<Day>>(
+    `/days/${id}`,
+    data
+  );
+
+  return res.data.data;
+}
+</file>
+
+<file path="frontend/src/services/editorApi.ts">
+
+</file>
+
+<file path="frontend/src/services/explorerApi.ts">
+import api from "../api/axios";
+
+export interface TreeFile {
+  id: string;
+  name: string;
+  extension: string;
+  content: string;
+  folderId: string | null;
+  projectId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TreeFolder {
+  id: string;
+  name: string;
+  type: "NORMAL" | "DAY";
+  dayNumber: number | null;
+  parentId: string | null;
+  projectId: string;
+  createdAt: string;
+  updatedAt: string;
+  children: {
+    folders: TreeFolder[];
+    files: TreeFile[];
+  };
+}
+
+export const getProjectTree = async (
+  projectId: string
+): Promise<TreeFolder[]> => {
+  const res = await api.get(`/projects/${projectId}/tree`);
+  return res.data.data;
+};
+</file>
+
+<file path="frontend/src/services/folderApi.ts">
+import api from "../api/axios";
+
+export const createFolder = async (
+  projectId: string,
+  data: { name: string; type?: "NORMAL" | "DAY"; parentId?: string | null }
+) => {
+  const res = await api.post(`/projects/${projectId}/folders`, data);
+  return res.data;
+};
+
+export const renameFolder = async (folderId: string, name: string) => {
+  const res = await api.patch(`/folders/${folderId}`, { name });
+  return res.data;
+};
+
+export const deleteFolder = async (folderId: string) => {
+  const res = await api.delete(`/folders/${folderId}`);
+  return res.data;
+};
+</file>
+
+<file path="frontend/src/services/projectApi.ts">
+import api from "../api/axios";
+import type { Project } from "../types/project";
+
+export const getProjects = async (): Promise<Project[]> => {
+  const res = await api.get("/projects");
+  return res.data.data;
+};
+
+export const createProject = async (
+  name: string,
+  description: string
+) => {
+  const res = await api.post("/projects", {
+    name,
+    description,
+  });
+
+  return res.data.data;
+};
+
+export const getProject = async (id: string): Promise<Project> => {
+  const res = await api.get(`/projects/${id}`);
+  return res.data.data;
+};
+
+export const updateProject = async (
+  id: string,
+  data: { name?: string; description?: string }
+) => {
+  const res = await api.patch(`/projects/${id}`, data);
+  return res.data.data;
+};
+
+export const deleteProject = async (id: string) => {
+  const res = await api.delete(`/projects/${id}`);
+  return res.data.data;
+};
+</file>
+
+<file path="frontend/src/styles/globals.css">
+@import "tailwindcss";
+
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    margin: 0;
+}
+</file>
+
+<file path="frontend/src/types/api.ts">
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+</file>
+
+<file path="frontend/src/types/auth.ts">
+export interface RegisterData {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginData {
+  email: string;
+  password: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  token: string;
+  user: User;
+}
+</file>
+
+<file path="frontend/src/types/day.ts">
+export interface StudyFile {
+  id: string;
+  name: string;
+  type: string;
+}
+
+export interface StudyDay {
+  id: string;
+  dayNumber: number;
+  title: string;
+  files: StudyFile[];
+}
+
+export type DayStatus = "ACTIVE" | "COMPLETED" | "SKIPPED";
+</file>
+
+<file path="frontend/src/types/project.ts">
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  ownerId: string; // ✅ ADDED: Added missing ownerId
+  createdAt: string;
+  updatedAt: string; // ✅ ADDED
+}
+</file>
+
+<file path="frontend/src/index.css">
+@import "tailwindcss";
+</file>
+
+<file path="frontend/.gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="frontend/eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+</file>
+
+<file path="frontend/index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="frontend/tsconfig.app.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="frontend/tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+</file>
+
+<file path="frontend/tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path=".gitignore">
+# Node modules
+**/node_modules
+
+# Build output
+**/dist
+**/build
+
+# Environment variables
+**/.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Coverage
+coverage/
+</file>
+
+<file path="backend/src/controllers/auth.controller.ts">
+import { Request, Response } from "express";
+
+import {
+  registerUser,
+  loginUser,
+} from "../services/auth.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export async function register(req: Request, res: Response) {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return errorResponse(
+        res,
+        400,
+        "Name, email and password are required"
+      );
+    }
+
+    const user = await registerUser(
+      name,
+      email,
+      password
+    );
+
+    return successResponse(
+      res,
+      201,
+      "User created successfully",
+      user
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Registration failed"
+    );
+  }
+}
+
+export async function login(req: Request, res: Response) {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return errorResponse(
+        res,
+        400,
+        "Email and password are required"
+      );
+    }
+
+    const result = await loginUser(
+      email,
+      password
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Login successful",
+      result
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        401,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Login failed"
+    );
+  }
+}
+</file>
+
+<file path="backend/src/controllers/day.controller.ts">
+import { Request, Response } from "express";
+
+import {
+  createTodayDay,
+  getAllDays,
+  getTodayDay,
+  updateDay,
+} from "../services/day.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export async function createDay(
+  req: Request,
+  res: Response
+) {
+  try {
+    const userId = req.user!.userId;
+    const { title } = req.body;
+
+    const result = await createTodayDay(userId, title);
+
+    return successResponse(
+      res,
+      201,
+      result.created
+        ? "Day created successfully"
+        : "Today's day already exists",
+      result
+    );
+  } catch (error) {
+    console.error("Create day error:", error); // ✅ Shows full error
+    return errorResponse(
+      res,
+      500,
+      error instanceof Error ? error.message : "Failed to create day"
+    );
+  }
+}
+
+export async function getDays(
+  req: Request,
+  res: Response
+) {
+  try {
+    const userId = req.user!.userId;
+
+    console.log("Getting days for user:", userId); // ✅ Log the user ID
+
+    const days = await getAllDays(userId);
+
+    console.log("Days found:", days.length); // ✅ Log the result
+
+    return successResponse(
+      res,
+      200,
+      "Days fetched successfully",
+      days
+    );
+  } catch (error) {
+    console.error("Get days error - Full stack:", error); // ✅ Shows full error stack
+    return errorResponse(
+      res,
+      500,
+      error instanceof Error ? error.message : "Failed to fetch days"
+    );
+  }
+}
+
+export async function getToday(
+  req: Request,
+  res: Response
+) {
+  try {
+    const userId = req.user!.userId;
+
+    const day = await getTodayDay(userId);
+
+    return successResponse(
+      res,
+      200,
+      "Today's day fetched successfully",
+      day
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        404,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch today's day"
+    );
+  }
+}
+
+export async function updateDayController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const userId = req.user!.userId;
+
+    const id = Array.isArray(req.params.id)
+      ? req.params.id[0]
+      : req.params.id;
+
+    const day = await updateDay(
+      userId,
+      id,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Day updated successfully",
+      day
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        404,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to update day"
+    );
+  }
+}
+</file>
+
+<file path="backend/src/controllers/health.controller.ts">
+import { Request, Response } from "express";
+
+import {
+  successResponse,
+} from "../utils/response.js";
+
+export const healthCheck = (
+  req: Request,
+  res: Response
+) => {
+  return successResponse(
+    res,
+    200,
+    "StudyOS Backend Running"
+  );
+};
+</file>
+
+<file path="backend/src/controllers/project.controller.ts">
+import { Request, Response } from "express";
+
+import {
+  createProject,
+  getProjects,
+  getProject,
+  updateProject,
+  deleteProject,
+} from "../services/project.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export const createProjectController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+
+    const project = await createProject(
+      userId,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      201,
+      "Project created successfully",
+      project
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to create project"
+    );
+  }
+};
+
+export const getProjectsController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+
+    const projects = await getProjects(userId);
+
+    return successResponse(
+      res,
+      200,
+      "Projects fetched successfully",
+      projects
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch projects"
+    );
+  }
+};
+
+export const getProjectController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.id as string;
+
+    const project = await getProject(
+      userId,
+      projectId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Project fetched successfully",
+      project
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        404,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch project"
+    );
+  }
+};
+
+export const updateProjectController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.id as string;
+
+    const project = await updateProject(
+      userId,
+      projectId,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Project updated successfully",
+      project
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to update project"
+    );
+  }
+};
+
+export const deleteProjectController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const projectId = req.params.id as string;
+
+    await deleteProject(
+      userId,
+      projectId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Project deleted successfully"
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to delete project"
+    );
+  }
+};
+</file>
+
+<file path="backend/src/database/prisma.ts">
+import { PrismaClient } from "../../generated/prisma/index.js";
+const prisma = new PrismaClient();
+
+export default prisma;
+</file>
+
+<file path="backend/src/middleware/auth.middleware.ts">
+import { NextFunction, Request, Response } from "express";
+import { verifyToken } from "../utils/jwt.js";
+
+export function authenticate(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+        res.status(401).json({
+            success: false,
+            message: "Authorization header missing",
+        });
+        return;
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    if (!token) {
+        res.status(401).json({
+            success: false,
+            message: "Token missing",
+        });
+        return;
+    }
+
+    try {
+        const decoded = verifyToken(token) as {
+            userId: string;
+        };
+
+        req.user = {
+            userId: decoded.userId,
+        };
+        
+
+        next();
+    } catch {
+        res.status(401).json({
+            success: false,
+            message: "Invalid token",
+        });
+    }
+}
+</file>
+
+<file path="backend/src/routes/file.routes.ts">
+import { Router } from "express";
+
+import { authenticate } from "../middleware/auth.middleware.js";
+
+import {
+  createFileController,
+  getFilesController,
+  getFileController,
+  updateFileController,
+  deleteFileController,
+} from "../controllers/file.controller.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+// Files inside a folder
+router.post(
+  "/folders/:folderId/files",
+  createFileController
+);
+
+router.get(
+  "/folders/:folderId/files",
+  getFilesController
+);
+
+// Single file
+router.get(
+  "/files/:id",
+  getFileController
+);
+
+router.patch(
+  "/files/:id",
+  updateFileController
+);
+
+router.delete(
+  "/files/:id",
+  deleteFileController
+);
+
+export default router;
+</file>
+
+<file path="backend/src/routes/user.routes.ts">
+import { Router } from "express";
+import { getUsersController } from "../controllers/user.controller.js";
+import { authenticate } from "../middleware/auth.middleware.js";
+
+const router = Router();
+
+router.get("/", authenticate, getUsersController);
+
+export default router;
+</file>
+
+<file path="backend/src/services/folder.service.ts">
+import prisma from "../database/prisma.js";
+
+export const createFolder = async (
+  userId: string,
+  projectId: string,
+  data: {
+    name: string;
+    type?: "NORMAL" | "DAY";
+    dayNumber?: number;
+    parentId?: string | null;
+  }
+) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  if (data.parentId) {
+    const parent = await prisma.folder.findFirst({
+      where: {
+        id: data.parentId,
+        projectId,
+      },
+    });
+
+    if (!parent) {
+      throw new Error("Parent folder not found");
+    }
+  }
+
+  return prisma.folder.create({
+    data: {
+      name: data.name,
+      type: data.type || "NORMAL",
+      dayNumber: data.dayNumber,
+      parentId: data.parentId,
+      projectId,
+    },
+  });
+};
+
+export const getFolders = async (
+  userId: string,
+  projectId: string
+) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  return prisma.folder.findMany({
+    where: {
+      projectId,
+    },
+    orderBy: [
+      {
+        type: "asc",
+      },
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
+  });
+};
+
+export const getFolder = async (
+  userId: string,
+  folderId: string
+) => {
+  const folder = await prisma.folder.findFirst({
+    where: {
+      id: folderId,
+      project: {
+        owner: {
+          id: userId,
+        },
+      },
+    },
+    include: {
+      children: true,
+      files: true,
+    },
+  });
+
+  if (!folder) {
+    throw new Error("Folder not found");
+  }
+
+  return folder;
+};
+
+export const updateFolder = async (
+  userId: string,
+  folderId: string,
+  data: {
+    name?: string;
+    parentId?: string | null;
+  }
+) => {
+  const folder = await prisma.folder.findFirst({
+    where: {
+      id: folderId,
+      project: {
+        owner: {
+          id: userId,
+        },
+      },
+    },
+  });
+
+  if (!folder) {
+    throw new Error("Folder not found");
+  }
+
+  // Block renaming DAY folders
+  if (folder.type === "DAY" && data.name && data.name !== folder.name) {
+    throw new Error("Day folders cannot be renamed");
+  }
+
+  if (data.parentId) {
+    const parent = await prisma.folder.findFirst({
+      where: {
+        id: data.parentId,
+        projectId: folder.projectId,
+      },
+    });
+
+    if (!parent) {
+      throw new Error("Parent folder not found");
+    }
+  }
+
+  return prisma.folder.update({
+    where: {
+      id: folderId,
+    },
+    data,
+  });
+};
+
+export const deleteFolder = async (
+  userId: string,
+  folderId: string
+) => {
+  const folder = await prisma.folder.findFirst({
+    where: {
+      id: folderId,
+      project: {
+        owner: {
+          id: userId,
+        },
+      },
+    },
+  });
+
+  if (!folder) {
+    throw new Error("Folder not found");
+  }
+
+  // Block deleting DAY folders
+  if (folder.type === "DAY") {
+    throw new Error("Day folders cannot be deleted");
+  }
+
+  return prisma.folder.delete({
+    where: {
+      id: folderId,
+    },
+  });
+};
+</file>
+
+<file path="backend/src/services/tree.service.ts">
+import prisma from "../database/prisma.js";
+
+type FileModel = Awaited<ReturnType<typeof prisma.file.findMany>>[number];
+type FolderRecord = Awaited<ReturnType<typeof prisma.folder.findMany>>[number];
+
+type FolderTree = FolderRecord & {
+  children: {
+    folders: FolderTree[];
+    files: FileModel[];
+  };
+};
+
+const MAX_DEPTH = 50;
+
+const buildTree = async (
+  folderId: string,
+  depth: number = 0
+): Promise<{
+  folders: FolderTree[];
+  files: FileModel[];
+}> => {
+  if (depth > MAX_DEPTH) {
+    return { folders: [], files: [] };
+  }
+
+  const folders = await prisma.folder.findMany({
+    where: {
+      parentId: folderId,
+    },
+    orderBy: [
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
+  });
+
+  const files = await prisma.file.findMany({
+    where: {
+      folderId,
+    },
+    orderBy: {
+      name: "asc",
+    },
+  });
+
+  const children: FolderTree[] = await Promise.all(
+    folders.map(async (folder) => ({
+      ...folder,
+      children: await buildTree(folder.id, depth + 1),
+    }))
+  );
+
+  return {
+    folders: children,
+    files,
+  };
+};
+
+export const getProjectTree = async (
+  userId: string,
+  projectId: string
+): Promise<FolderTree[]> => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  const rootFolders = await prisma.folder.findMany({
+    where: {
+      projectId,
+      parentId: null,
+    },
+    orderBy: [
+      {
+        dayNumber: "asc",
+      },
+      {
+        name: "asc",
+      },
+    ],
+  });
+
+  const tree: FolderTree[] = await Promise.all(
+    rootFolders.map(async (folder) => ({
+      ...folder,
+      children: await buildTree(folder.id),
+    }))
+  );
+
+  return tree;
+};
+</file>
+
+<file path="backend/src/types/express.d.ts">
+declare namespace Express {
+    export interface Request {
+        user?: {
+            userId: string;
+        };
+    }
+}
+</file>
+
+<file path="backend/src/websocket/terminal.socket.ts">
+import { WebSocketServer } from "ws";
+import * as pty from "node-pty";
+import type { Server } from "http";
+
+export const setupTerminalSocket = (server: Server) => {
+  const wss = new WebSocketServer({
+    server,
+    path: "/terminal",
+  });
+
+  wss.on("connection", (socket) => {
+    let terminal: pty.IPty | null = null;
+
+    socket.on("message", (message) => {
+      const data = JSON.parse(message.toString());
+
+      switch (data.type) {
+        case "start": {
+          if (terminal) {
+            terminal.kill();
+          }
+
+          terminal = pty.spawn(
+            process.platform === "win32"
+              ? "powershell.exe"
+              : "bash",
+            [],
+            {
+              name: "xterm-256color",
+              cols: data.cols ?? 120,
+              rows: data.rows ?? 30,
+              cwd: data.cwd,
+              env: process.env,
+            }
+          );
+
+          terminal.onData((output) => {
+            if (socket.readyState === socket.OPEN) {
+              socket.send(
+                JSON.stringify({
+                  type: "stdout",
+                  data: output,
+                })
+              );
+            }
+          });
+
+          terminal.onExit(({ exitCode }) => {
+            if (socket.readyState === socket.OPEN) {
+              socket.send(
+                JSON.stringify({
+                  type: "exit",
+                  code: exitCode,
+                })
+              );
+            }
+          });
+
+          break;
+        }
+
+        case "input": {
+          terminal?.write(data.data);
+          break;
+        }
+
+        case "resize": {
+          if (terminal) {
+            terminal.resize(
+              data.cols,
+              data.rows
+            );
+          }
+          break;
+        }
+      }
+    });
+
+    socket.on("close", () => {
+      terminal?.kill();
+    });
+  });
+};
+</file>
+
+<file path="backend/src/server.ts">
+import http from "http";
+import app from "./app.js";
+import { setupTerminalSocket } from "./websocket/terminal.socket.js";
+
+const PORT = process.env.PORT || 5000;
+
+const server = http.createServer(app);
+
+setupTerminalSocket(server);
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+</file>
+
+<file path="backend/tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "rootDir": ".",
+    "outDir": "./dist",
+
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+
+    "types": ["node"],
+
+    "sourceMap": true
+  },
+  "include": [
+    "src",
+    "prisma.config.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}
+</file>
+
+<file path="frontend/src/api/auth.ts">
+import api from "./axios";
+
+import type {
+  RegisterData,
+  LoginData,
+  LoginResponse,
+} from "../types/auth";
+
+export const registerUser = async (
+  data: RegisterData
+) => {
+  const response = await api.post(
+    "/auth/register",
+    data
+  );
+
+  return response.data.data;
+};
+
+export const loginUser = async (
+  data: LoginData
+): Promise<LoginResponse> => {
+  const response = await api.post(
+    "/auth/login",
+    data
+  );
+
+  return response.data.data;
+};
+</file>
+
+<file path="frontend/src/components/cards/CalendarCard.tsx">
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
+
+import Card from "../ui/Card";
+
+import type { Day } from "../../services/dayService";
+
+interface CalendarCardProps {
+  days: Day[];
+}
+
+function CalendarCard({
+  days,
+}: CalendarCardProps) {
+  const events = days.map((day) => ({
+    id: day.id,
+    title: `Day ${day.dayNumber}`,
+    date: new Date(day.date).toISOString().split("T")[0],
+    backgroundColor:
+      day.status === "COMPLETED"
+        ? "#22c55e"
+        : day.status === "ACTIVE"
+        ? "#3b82f6"
+        : "#ef4444",
+    borderColor:
+      day.status === "COMPLETED"
+        ? "#22c55e"
+        : day.status === "ACTIVE"
+        ? "#3b82f6"
+        : "#ef4444",
+  }));
+
+  return (
+    <Card
+      title="Calendar"
+      subtitle="Study Schedule"
+    >
+      <FullCalendar
+        plugins={[dayGridPlugin, interactionPlugin]}
+        initialView="dayGridMonth"
+        headerToolbar={{
+          left: "prev,next",
+          center: "title",
+          right: "today",
+        }}
+        height="auto"
+        events={events}
+        editable={false}
+        selectable
+        eventDisplay="block"
+        dayMaxEvents={2}
+        fixedWeekCount={false}
+      />
+    </Card>
+  );
+}
+
+export default CalendarCard;
+</file>
+
+<file path="frontend/src/components/cards/DeadlineCard.tsx">
+import Card from "../ui/Card";
+import Button from "../ui/Button";
+
+function DeadlineCard() {
+  return (
+    <Card
+      title="Upcoming Deadlines"
+      subtitle="Stay on top of your work"
+    >
+      <div className="flex flex-col items-center justify-center py-10 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-zinc-800 bg-zinc-950">
+          <span className="text-2xl">🎯</span>
+        </div>
+
+        <h3 className="text-lg font-semibold text-white">
+          No Upcoming Deadlines
+        </h3>
+
+        <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-500">
+          Great job! You don't have any upcoming deadlines. Create one to keep
+          track of assignments, exams and personal goals.
+        </p>
+
+        <Button
+          variant="secondary"
+          className="mt-6"
+        >
+          Add Deadline
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+export default DeadlineCard;
+</file>
+
+<file path="frontend/src/components/cards/RecentDays.tsx">
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+
+import Card from "../ui/Card";
+
+import type { Day } from "../../services/dayService";
+
+interface RecentDaysProps {
+  days: Day[];
+}
+
+function RecentDays({
+  days,
+}: RecentDaysProps) {
+  const navigate = useNavigate();
+
+  const recentDays = useMemo(() => {
+    return [...days]
+      .sort(
+        (a, b) =>
+          new Date(b.date).getTime() -
+          new Date(a.date).getTime()
+      )
+      .slice(0, 5);
+  }, [days]);
+
+  return (
+    <Card title="Recent Days">
+      <div className="space-y-3">
+        {recentDays.length === 0 && (
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6 text-center text-zinc-500">
+            No study days yet.
+          </div>
+        )}
+
+        {recentDays.map((day) => (
+          <button
+            key={day.id}
+            onClick={() => navigate("/journey")}
+            className="
+              w-full
+              rounded-xl
+              border
+              border-zinc-800
+              bg-zinc-950
+              p-4
+              text-left
+              transition
+              hover:border-blue-500
+              hover:bg-zinc-900
+            "
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-3">
+                  <p className="font-semibold text-white">
+                    Day {day.dayNumber}
+                  </p>
+
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      day.status === "COMPLETED"
+                        ? "bg-green-500"
+                        : day.status === "ACTIVE"
+                        ? "bg-blue-500"
+                        : "bg-red-500"
+                    }`}
+                  />
+                </div>
+
+                <p className="mt-2 text-sm text-zinc-400">
+                  {day.title}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-sm text-zinc-500">
+                  {new Date(day.date).toLocaleDateString()}
+                </p>
+
+                <p className="mt-2 text-xs uppercase tracking-wide text-zinc-600">
+                  {day.status}
+                </p>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export default RecentDays;
+</file>
+
+<file path="frontend/src/components/cards/TodayCard.tsx">
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+
+import Card from "../ui/Card";
+import Button from "../ui/Button";
+
+import type { Day } from "../../services/dayService";
+
+interface TodayCardProps {
+  days: Day[];
+}
+
+function TodayCard({
+  days,
+}: TodayCardProps) {
+  const navigate = useNavigate();
+
+  const todayDay = useMemo(() => {
+    const today = new Date();
+
+    return days.find((day) => {
+      const date = new Date(day.date);
+
+      return (
+        date.getDate() === today.getDate() &&
+        date.getMonth() === today.getMonth() &&
+        date.getFullYear() === today.getFullYear()
+      );
+    });
+  }, [days]);
+
+  return (
+    <Card
+      title="Today's Day"
+      subtitle="Continue where you left off"
+    >
+      {!todayDay ? (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold text-white">
+              No Study Day
+            </h1>
+
+            <p className="mt-2 text-zinc-400">
+              No study day is scheduled for today.
+            </p>
+          </div>
+
+          <Button
+            onClick={() => navigate("/journey")}
+          >
+            Open Journey
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-4xl font-bold text-white">
+              Day {todayDay.dayNumber}
+            </h1>
+
+            <p className="mt-2 text-lg text-zinc-300">
+              {todayDay.title}
+            </p>
+
+            <p className="mt-1 text-sm text-zinc-500">
+              {new Date(todayDay.date).toLocaleDateString()}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span
+              className={`h-3 w-3 rounded-full ${
+                todayDay.status === "COMPLETED"
+                  ? "bg-green-500"
+                  : todayDay.status === "ACTIVE"
+                  ? "bg-blue-500"
+                  : "bg-red-500"
+              }`}
+            />
+
+            <p className="text-sm text-zinc-400">
+              {todayDay.status}
+            </p>
+          </div>
+
+          <Button
+            onClick={() => navigate("/journey")}
+          >
+            Continue
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export default TodayCard;
+</file>
+
+<file path="frontend/src/components/Editor/CodeEditor.tsx">
+import { useEffect } from "react";
+import Editor from "@monaco-editor/react";
+
+import Tabs from "./Tabs";
+
+import { useEditor } from "../../context/EditorContext";
+
+import { updateFile } from "../../services/fileApi";
+
+const CodeEditor = () => {
+  const {
+    activeFile,
+    updateContent,
+  } = useEditor();
+
+  useEffect(() => {
+    if (!activeFile) return;
+
+    const timer = setTimeout(() => {
+      updateFile(
+        activeFile.id,
+        activeFile.content
+      ).catch(console.error);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [activeFile]);
+
+  useEffect(() => {
+    const save = async (
+      e: KeyboardEvent
+    ) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key === "s"
+      ) {
+        e.preventDefault();
+
+        if (!activeFile) return;
+
+        await updateFile(
+          activeFile.id,
+          activeFile.content
+        );
+      }
+    };
+
+    window.addEventListener(
+      "keydown",
+      save
+    );
+
+    return () =>
+      window.removeEventListener(
+        "keydown",
+        save
+      );
+  }, [activeFile]);
+
+  return (
+    <div className="flex h-full flex-col">
+      <Tabs />
+
+      <div className="flex-1">
+        <Editor
+          height="100%"
+          theme="vs-dark"
+          language={
+            activeFile?.extension.toLowerCase() ??
+            "plaintext"
+          }
+          value={activeFile?.content ?? ""}
+          onChange={(value) =>
+            activeFile &&
+            updateContent(
+              activeFile.id,
+              value ?? ""
+            )
+          }
+          options={{
+            automaticLayout: true,
+            fontSize: 14,
+            minimap: {
+              enabled: true,
+            },
+            scrollBeyondLastLine: false,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CodeEditor;
+</file>
+
+<file path="frontend/src/components/Explorer/Explorer.tsx">
+import {
+  ChevronDown,
+  ChevronRight,
+  FileCode2,
+  FilePenLine,
+  FileText,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
+
+import { useExplorer } from "../../hooks/useExplorer";
+import type { TreeFolder } from "../../services/explorerApi";
+
+interface FileExplorerProps {
+  projectId: string;
+}
+
+type PendingInput =
+  | { kind: "file"; folderId: string }
+  | { kind: "folder"; parentId: string | null }
+  | null;
+
+// ✅ Portal-based dropdown menu - escapes overflow clipping
+function PortalDropdown({
+  isOpen,
+  onClose,
+  children,
+  anchorRect,
+  onMouseEnter,
+  onMouseLeave,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  anchorRect: DOMRect | null;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onClose();
+      }
+    }
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClick);
+    }
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !anchorRect) return null;
+
+  return createPortal(
+    <div
+      ref={ref}
+      style={{
+        position: "fixed",
+        top: anchorRect.bottom + 4,
+        left: Math.min(anchorRect.right - 160, window.innerWidth - 180),
+        zIndex: 9999,
+      }}
+      className="w-48 rounded-lg border border-zinc-700 bg-zinc-900 py-1 shadow-xl"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {children}
+    </div>,
+    document.body
+  );
+}
+
+function ActionDropdownContent({
+  onNewFile,
+  onNewFolder,
+  onRename,
+  onDelete,
+  disableRename,
+  disableDelete,
+  onClose,
+}: {
+  onNewFile: () => void;
+  onNewFolder: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+  disableRename?: boolean;
+  disableDelete?: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      <button
+        onClick={() => {
+          onNewFile();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-300 hover:bg-zinc-800"
+      >
+        <Plus size={14} /> New File
+      </button>
+      <button
+        onClick={() => {
+          onNewFolder();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-300 hover:bg-zinc-800"
+      >
+        <FolderPlus size={14} /> New Folder
+      </button>
+      <button
+        disabled={disableRename}
+        onClick={() => {
+          onRename();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-300 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <FilePenLine size={14} /> Rename
+      </button>
+      <button
+        disabled={disableDelete}
+        onClick={() => {
+          onDelete();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-red-400 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Trash2 size={14} /> Delete
+      </button>
+    </>
+  );
+}
+
+function FileExplorer({ projectId }: FileExplorerProps) {
+  const {
+    tree,
+    loading,
+    error,
+    openFolders,
+    toggleFolder,
+    selectedFileId,
+    selectFile,
+    addFolder,
+    addFile,
+    removeFolder,
+    removeFile,
+    updateFileName,
+    updateFolderName,
+  } = useExplorer(projectId);
+
+  const [pending, setPending] = useState<PendingInput>(null);
+  const [inputValue, setInputValue] = useState("");
+
+  const [renamingFileId, setRenamingFileId] = useState<string | null>(null);
+  const [renamingFolderId, setRenamingFolderId] = useState<string | null>(
+    null
+  );
+  const [renameValue, setRenameValue] = useState("");
+
+  // ✅ Dropdown state for action menu (click only)
+  const [dropdownState, setDropdownState] = useState<{
+    id: string;
+    type: "folder" | "file";
+    anchorRect: DOMRect | null;
+    isOpen: boolean;
+  }>({
+    id: "",
+    type: "folder",
+    anchorRect: null,
+    isOpen: false,
+  });
+
+  // ✅ Hover preview state for folder contents (hover only)
+  const [hoverPreview, setHoverPreview] = useState<{
+    folderId: string;
+    anchorRect: DOMRect;
+  } | null>(null);
+
+  const hoverPreviewTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showHoverPreview(folderId: string, e: React.MouseEvent) {
+    if (hoverPreviewTimeout.current) clearTimeout(hoverPreviewTimeout.current);
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoverPreview({ folderId, anchorRect: rect });
+  }
+
+  function hideHoverPreview() {
+    hoverPreviewTimeout.current = setTimeout(() => {
+      setHoverPreview(null);
+    }, 200);
+  }
+
+  function cancelHidePreview() {
+    if (hoverPreviewTimeout.current) clearTimeout(hoverPreviewTimeout.current);
+  }
+
+  function openDropdown(id: string, type: "folder" | "file", rect: DOMRect) {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setDropdownState({
+      id,
+      type,
+      anchorRect: rect,
+      isOpen: true,
+    });
+  }
+
+  function closeDropdown() {
+    if (hoverPreviewTimeout.current) {
+      clearTimeout(hoverPreviewTimeout.current);
+      hoverPreviewTimeout.current = null;
+    }
+    setDropdownState((prev) => ({
+      ...prev,
+      isOpen: false,
+    }));
+  }
+
+  function startCreateFile(folderId: string) {
+    setPending({ kind: "file", folderId });
+    setInputValue("");
+  }
+
+  function startCreateFolder(parentId: string | null) {
+    setPending({ kind: "folder", parentId });
+    setInputValue("");
+  }
+
+  function cancelInput() {
+    setPending(null);
+    setInputValue("");
+  }
+
+  async function submitInput() {
+    if (!pending || !inputValue.trim()) {
+      cancelInput();
+      return;
+    }
+
+    if (pending.kind === "file") {
+      const extension = inputValue.split(".").pop() || "txt";
+      await addFile(pending.folderId, inputValue, extension);
+    } else {
+      await addFolder(pending.parentId, inputValue);
+    }
+
+    cancelInput();
+  }
+
+  function startRenameFile(file: { id: string; name: string }) {
+    setRenamingFileId(file.id);
+    setRenameValue(file.name);
+  }
+
+  function startRenameFolder(folder: { id: string; name: string }) {
+    setRenamingFolderId(folder.id);
+    setRenameValue(folder.name);
+  }
+
+  async function submitRenameFile(fileId: string) {
+    if (renameValue.trim()) {
+      await updateFileName(fileId, renameValue);
+    }
+    setRenamingFileId(null);
+  }
+
+  async function submitRenameFolder(folderId: string) {
+    if (renameValue.trim()) {
+      await updateFolderName(folderId, renameValue);
+    }
+    setRenamingFolderId(null);
+  }
+
+  function InlineInput() {
+    return (
+      <div className="flex items-center gap-2 px-2 py-1">
+        <input
+          autoFocus
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submitInput();
+            if (e.key === "Escape") cancelInput();
+          }}
+          onBlur={submitInput}
+          placeholder={
+            pending?.kind === "file" ? "filename.ext" : "Folder name"
+          }
+          className="w-full rounded border border-blue-500 bg-zinc-800 px-2 py-1 text-sm text-white outline-none"
+        />
+      </div>
+    );
+  }
+
+  function renderFolder(folder: TreeFolder) {
+    const isOpen = openFolders.has(folder.id);
+    const showFolderInputHere =
+      pending?.kind === "folder" && pending.parentId === folder.id;
+    const showFileInputHere =
+      pending?.kind === "file" && pending.folderId === folder.id;
+    const isRenamingThisFolder = renamingFolderId === folder.id;
+    const isDayFolder = folder.type === "DAY";
+    const isDropdownOpen =
+      dropdownState.isOpen &&
+      dropdownState.id === folder.id &&
+      dropdownState.type === "folder";
+
+    const showHoverPreviewHere =
+      hoverPreview?.folderId === folder.id && !isOpen;
+
+    return (
+      <div key={folder.id} className="relative mb-2">
+        <div className="group">
+          <div
+            onClick={() => {
+              if (!isRenamingThisFolder) toggleFolder(folder.id);
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (
+                (e.key === "Enter" || e.key === " ") &&
+                !isRenamingThisFolder
+              ) {
+                toggleFolder(folder.id);
+              }
+              if (e.key === "F2" && !isRenamingThisFolder && !isDayFolder) {
+                e.preventDefault();
+                startRenameFolder(folder);
+              }
+            }}
+            className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-2 py-2 transition ${
+              isDayFolder ? "bg-blue-600/10" : "hover:bg-zinc-800"
+            }`}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {isOpen ? (
+                <ChevronDown size={16} />
+              ) : (
+                <ChevronRight size={16} />
+              )}
+
+              {isOpen ? (
+                <FolderOpen size={18} className="text-yellow-400" />
+              ) : (
+                <Folder size={18} className="text-yellow-400" />
+              )}
+
+              {isRenamingThisFolder ? (
+                <input
+                  autoFocus
+                  value={renameValue}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") submitRenameFolder(folder.id);
+                    if (e.key === "Escape") setRenamingFolderId(null);
+                  }}
+                  onBlur={() => submitRenameFolder(folder.id)}
+                  className="min-w-0 flex-1 rounded border border-blue-500 bg-zinc-800 px-1 py-0.5 text-sm text-white outline-none"
+                />
+              ) : (
+                <span
+                  className="truncate font-medium text-white"
+                  onMouseEnter={(e) => showHoverPreview(folder.id, e)}
+                  onMouseLeave={hideHoverPreview}
+                >
+                  {folder.name}
+                </span>
+              )}
+            </div>
+
+            <div className="relative flex shrink-0 items-center gap-1">
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startCreateFile(folder.id);
+                }}
+                title="New file"
+                className="cursor-pointer rounded p-1 text-zinc-500 transition hover:bg-zinc-700 hover:text-white"
+              >
+                <Plus size={14} />
+              </span>
+
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startCreateFolder(folder.id);
+                }}
+                title="New folder"
+                className="cursor-pointer rounded p-1 text-zinc-500 transition hover:bg-zinc-700 hover:text-white"
+              >
+                <FolderPlus size={14} />
+              </span>
+
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (dropdownState.isOpen && dropdownState.id === folder.id) {
+                    closeDropdown();
+                  } else {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    openDropdown(folder.id, "folder", rect);
+                  }
+                }}
+                title="More actions"
+                className="cursor-pointer rounded p-1 text-zinc-500 transition hover:bg-zinc-700 hover:text-white"
+              >
+                <MoreHorizontal size={14} />
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ✅ Hover preview dropdown - shows folder contents on hover */}
+        <PortalDropdown
+          isOpen={showHoverPreviewHere}
+          onClose={() => setHoverPreview(null)}
+          anchorRect={showHoverPreviewHere ? hoverPreview.anchorRect : null}
+          onMouseEnter={cancelHidePreview}
+          onMouseLeave={hideHoverPreview}
+        >
+          {folder.children.folders.length === 0 &&
+          folder.children.files.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-zinc-500">Empty folder</p>
+          ) : (
+            <>
+              {folder.children.folders.map((sub) => (
+                <div
+                  key={sub.id}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800"
+                >
+                  <Folder size={14} className="shrink-0 text-yellow-400" />
+                  <span className="truncate">{sub.name}</span>
+                </div>
+              ))}
+              {folder.children.files.map((file) => (
+                <div
+                  key={file.id}
+                  onClick={() => {
+                    selectFile(file.id);
+                    setHoverPreview(null);
+                  }}
+                  className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800"
+                >
+                  {file.extension === "cpp" ||
+                  file.extension === "js" ||
+                  file.extension === "ts" ? (
+                    <FileCode2 size={14} className="shrink-0 text-blue-400" />
+                  ) : (
+                    <FileText size={14} className="shrink-0 text-green-400" />
+                  )}
+                  <span className="truncate">{file.name}</span>
+                </div>
+              ))}
+            </>
+          )}
+        </PortalDropdown>
+
+        {/* ✅ Action dropdown - shows on click (MoreHorizontal button) */}
+        <PortalDropdown
+          isOpen={isDropdownOpen}
+          onClose={closeDropdown}
+          anchorRect={dropdownState.anchorRect}
+          onMouseEnter={cancelHidePreview}
+          onMouseLeave={hideHoverPreview}
+        >
+          <ActionDropdownContent
+            onNewFile={() => startCreateFile(folder.id)}
+            onNewFolder={() => startCreateFolder(folder.id)}
+            onRename={() => {
+              if (isDayFolder) {
+                alert("Day folders cannot be renamed");
+                return;
+              }
+              startRenameFolder(folder);
+              closeDropdown();
+            }}
+            onDelete={() => {
+              if (isDayFolder) {
+                alert("Day folders cannot be deleted");
+                return;
+              }
+              if (confirm(`Delete folder "${folder.name}"?`)) {
+                removeFolder(folder.id);
+                closeDropdown();
+              }
+            }}
+            disableRename={isDayFolder}
+            disableDelete={isDayFolder}
+            onClose={closeDropdown}
+          />
+        </PortalDropdown>
+
+        <div
+          className={`overflow-hidden transition-all duration-300 ${
+            isOpen ? "mt-1 max-h-[2000px]" : "max-h-0"
+          }`}
+        >
+          <div className="ml-7 space-y-1 border-l border-zinc-800 pl-3">
+            {folder.children.folders.map((sub) => renderFolder(sub))}
+
+            {folder.children.files.map((file) => {
+              const isRenamingThisFile = renamingFileId === file.id;
+              const isFileDropdownOpen =
+                dropdownState.isOpen &&
+                dropdownState.id === file.id &&
+                dropdownState.type === "file";
+
+              return (
+                <div key={file.id} className="group">
+                  <div
+                    onClick={() => {
+                      if (!isRenamingThisFile) selectFile(file.id);
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (
+                        (e.key === "Enter" || e.key === " ") &&
+                        !isRenamingThisFile
+                      ) {
+                        selectFile(file.id);
+                      }
+                      if (e.key === "F2" && !isRenamingThisFile) {
+                        e.preventDefault();
+                        startRenameFile(file);
+                      }
+                    }}
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-left transition ${
+                      selectedFileId === file.id
+                        ? "bg-blue-600 text-white"
+                        : "text-zinc-300 hover:bg-zinc-800"
+                    }`}
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      {file.extension === "cpp" ||
+                      file.extension === "js" ||
+                      file.extension === "ts" ? (
+                        <FileCode2 size={16} className="text-blue-400" />
+                      ) : (
+                        <FileText size={16} className="text-green-400" />
+                      )}
+
+                      {isRenamingThisFile ? (
+                        <input
+                          autoFocus
+                          value={renameValue}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") submitRenameFile(file.id);
+                            if (e.key === "Escape") setRenamingFileId(null);
+                          }}
+                          onBlur={() => submitRenameFile(file.id)}
+                          className="min-w-0 flex-1 rounded border border-blue-500 bg-zinc-800 px-1 py-0.5 text-sm text-white outline-none"
+                        />
+                      ) : (
+                        <span className="truncate" title="Rename (F2)">
+                          {file.name}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="relative flex shrink-0 items-center gap-1">
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (dropdownState.isOpen && dropdownState.id === file.id) {
+                            closeDropdown();
+                          } else {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            openDropdown(file.id, "file", rect);
+                          }
+                        }}
+                        title="More actions"
+                        className="cursor-pointer rounded p-1 text-zinc-500 transition hover:bg-zinc-700 hover:text-white"
+                      >
+                        <MoreHorizontal size={13} />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* ✅ Action dropdown for file */}
+                  <PortalDropdown
+                    isOpen={isFileDropdownOpen}
+                    onClose={closeDropdown}
+                    anchorRect={dropdownState.anchorRect}
+                    onMouseEnter={cancelHidePreview}
+                    onMouseLeave={hideHoverPreview}
+                  >
+                    <ActionDropdownContent
+                      onNewFile={() => {}}
+                      onNewFolder={() => {}}
+                      onRename={() => {
+                        startRenameFile(file);
+                        closeDropdown();
+                      }}
+                      onDelete={() => {
+                        if (confirm(`Delete file "${file.name}"?`)) {
+                          removeFile(file.id);
+                          closeDropdown();
+                        }
+                      }}
+                      disableRename={false}
+                      disableDelete={false}
+                      onClose={closeDropdown}
+                    />
+                  </PortalDropdown>
+                </div>
+              );
+            })}
+
+            {showFileInputHere && <InlineInput />}
+            {showFolderInputHere && <InlineInput />}
+
+            {folder.children.folders.length === 0 &&
+              folder.children.files.length === 0 &&
+              !showFileInputHere &&
+              !showFolderInputHere && (
+                <p className="py-2 text-sm text-zinc-500">Empty folder</p>
+              )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const showRootInput =
+    pending?.kind === "folder" && pending.parentId === null;
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+      <div className="flex items-center justify-between border-b border-zinc-800 p-5">
+        <h2 className="text-lg font-semibold text-white">Explorer</h2>
+
+        <button
+          onClick={() => startCreateFolder(null)}
+          title="New folder"
+          className="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+        >
+          <Plus size={18} />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-3">
+        {loading && <p className="text-sm text-zinc-500">Loading...</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
+        {!loading && !error && tree.map((folder) => renderFolder(folder))}
+        {!loading && !error && showRootInput && <InlineInput />}
+      </div>
+    </div>
+  );
+}
+
+export default FileExplorer;
+</file>
+
+<file path="frontend/src/components/layout/DashboardLayout.tsx">
+import type { ReactNode } from "react";
+
+import Navbar from "./Navbar";
+import Sidebar from "./Sidebar";
+
+interface DashboardLayoutProps {
+  children: ReactNode;
+}
+
+function DashboardLayout({
+  children,
+}: DashboardLayoutProps) {
+  return (
+    <div className="flex h-screen bg-zinc-950 text-white overflow-hidden">
+
+      <Sidebar />
+
+      <div className="flex flex-1 flex-col overflow-hidden">
+
+        <Navbar />
+
+        <main className="flex-1 overflow-y-auto bg-zinc-950 px-8 py-8">
+          <div className="mx-auto max-w-7xl">
+            {children}
+          </div>
+        </main>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default DashboardLayout;
+</file>
+
+<file path="frontend/src/components/layout/Navbar.tsx">
+import {
+  Bell,
+  Search,
+  UserCircle2,
+  Plus,
+} from "lucide-react";
+
+function Navbar() {
+  const today = new Date();
+
+  const greeting =
+    today.getHours() < 12
+      ? "Good Morning"
+      : today.getHours() < 18
+      ? "Good Afternoon"
+      : "Good Evening";
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-xl">
+      <div className="flex h-20 items-center justify-between px-8">
+        <div>
+          <p className="text-sm text-zinc-500">
+            {greeting}
+          </p>
+
+          <h1 className="mt-1 text-xl font-bold text-white">
+            Welcome back, Amrit
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-5">
+          <div className="relative w-[420px]">
+            <Search
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+            />
+
+            <input
+              type="text"
+              placeholder="Search days, notes, files..."
+              className="
+                h-11
+                w-full
+                rounded-xl
+                border
+                border-zinc-800
+                bg-zinc-900
+                pl-11
+                pr-4
+                text-sm
+                text-white
+                outline-none
+                transition-all
+                placeholder:text-zinc-500
+                focus:border-blue-500
+                focus:ring-2
+                focus:ring-blue-500/20
+              "
+            />
+          </div>
+
+          <button
+            className="
+              flex
+              h-11
+              w-11
+              items-center
+              justify-center
+              rounded-xl
+              border
+              border-zinc-800
+              bg-zinc-900
+              text-zinc-400
+              transition-all
+              hover:border-blue-500
+              hover:text-white
+            "
+          >
+            <Plus size={18} />
+          </button>
+
+          <button
+            className="
+              relative
+              flex
+              h-11
+              w-11
+              items-center
+              justify-center
+              rounded-xl
+              border
+              border-zinc-800
+              bg-zinc-900
+              text-zinc-400
+              transition-all
+              hover:border-blue-500
+              hover:text-white
+            "
+          >
+            <Bell size={18} />
+
+            <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-red-500" />
+          </button>
+
+          <div className="flex items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600/20">
+              <UserCircle2
+                size={30}
+                className="text-blue-500"
+              />
+            </div>
+
+            <div>
+              <p className="font-semibold text-white">
+                Amrit
+              </p>
+
+              <p className="text-xs text-zinc-500">
+                IIT Mandi
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Navbar;
+</file>
+
+<file path="frontend/src/components/layout/Sidebar.tsx">
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Star,
+  Settings,
+  LogOut,
+  UserCircle2,
+} from "lucide-react";
+
+import { NavLink, useNavigate } from "react-router-dom";
+
+function Sidebar() {
+  const navigate = useNavigate();
+
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/");
+  }
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
+      isActive
+        ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+        : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+    }`;
+
+  return (
+    <aside className="flex h-screen w-72 flex-col border-r border-zinc-800 bg-zinc-950">
+      <div className="border-b border-zinc-800 px-8 py-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-xl font-bold text-white">
+            S
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold text-white">StudyOS</h1>
+            <p className="text-sm text-zinc-500">Your Learning Workspace</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div>
+          <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-600">
+            Workspace
+          </p>
+
+          <div className="space-y-2">
+            <NavLink to="/dashboard" className={linkClass}>
+              <LayoutDashboard size={20} />
+              Dashboard
+            </NavLink>
+
+            <NavLink to="/journey" className={linkClass}>
+              <CalendarDays size={20} />
+              Journey
+            </NavLink>
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-600">
+            Library
+          </p>
+
+          <div className="space-y-2">
+            <NavLink to="/favorites" className={linkClass}>
+              <Star size={20} />
+              Favorites
+            </NavLink>
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-600">
+            Preferences
+          </p>
+
+          <div className="space-y-2">
+            <NavLink to="/settings" className={linkClass}>
+              <Settings size={20} />
+              Settings
+            </NavLink>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-zinc-800 p-6">
+        <div className="mb-5 flex items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600/20">
+            <UserCircle2 size={32} className="text-blue-500" />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-white">Amrit</p>
+            <p className="truncate text-sm text-zinc-500">IIT Mandi</p>
+          </div>
+        </div>
+
+        <button
+          onClick={logout}
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-red-500/30 px-4 py-3 font-medium text-red-400 transition-all duration-200 hover:bg-red-500 hover:text-white"
+        >
+          <LogOut size={20} />
+          Logout
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;
+</file>
+
+<file path="frontend/src/components/layout/SidebarItem.tsx">
+import type { LucideIcon } from "lucide-react";
+
+interface SidebarItemProps {
+  icon: LucideIcon;
+  title: string;
+  active?: boolean;
+  onClick?: () => void;
+}
+
+function SidebarItem({
+  icon: Icon,
+  title,
+  active = false,
+  onClick,
+}: SidebarItemProps) {
+  return (
+    <button
+      onClick={onClick}
+      className={`
+        group
+        flex
+        w-full
+        items-center
+        gap-3
+        rounded-xl
+        px-4
+        py-3
+        text-sm
+        font-medium
+        transition-all
+        duration-200
+        ${
+          active
+            ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+            : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+        }
+      `}
+    >
+      <Icon
+        size={19}
+        className={`transition-colors ${
+          active
+            ? "text-white"
+            : "text-zinc-500 group-hover:text-white"
+        }`}
+      />
+
+      <span className="flex-1 text-left">
+        {title}
+      </span>
+    </button>
+  );
+}
+
+export default SidebarItem;
+</file>
+
+<file path="frontend/src/components/Terminal/Terminal.tsx">
+import { useEffect, useRef } from "react";
+
+import { Terminal as XTerm } from "xterm";
+import { FitAddon } from "xterm-addon-fit";
+
+import "xterm/css/xterm.css";
+
+const Terminal = () => {
+  const terminalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!terminalRef.current) return;
+
+    const term = new XTerm({
+      cursorBlink: true,
+      convertEol: true,
+      fontSize: 14,
+      theme: {
+        background: "#1e1e1e",
+        foreground: "#ffffff",
+      },
+    });
+
+    const fitAddon = new FitAddon();
+
+    term.loadAddon(fitAddon);
+
+    term.open(terminalRef.current);
+
+    setTimeout(() => {
+      fitAddon.fit();
+      term.focus();
+    }, 100);
+
+    const socket = new WebSocket(
+      "ws://localhost:5000/terminal"
+    );
+
+    socket.onopen = () => {
+      socket.send(
+        JSON.stringify({
+          type: "start",
+          cwd: "C:\\Users\\singh\\OneDrive\\Desktop\\Gitdemo\\StudyOs",
+          cols: term.cols,
+          rows: term.rows,
+        })
+      );
+
+      term.focus();
+    };
+
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+
+      switch (message.type) {
+        case "stdout":
+          term.write(message.data);
+          break;
+
+        case "stderr":
+          term.write(message.data);
+          break;
+
+        case "exit":
+          term.writeln(
+            `\r\nProcess exited (${message.code})`
+          );
+          break;
+      }
+    };
+
+    terminalRef.current.addEventListener(
+      "click",
+      () => {
+        term.focus();
+      }
+    );
+
+    term.onData((data) => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "input",
+            data,
+          })
+        );
+      }
+    });
+
+    const resize = () => {
+      fitAddon.fit();
+
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "resize",
+            cols: term.cols,
+            rows: term.rows,
+          })
+        );
+      }
+    };
+
+    window.addEventListener(
+      "resize",
+      resize
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        resize
+      );
+
+      socket.close();
+
+      term.dispose();
+    };
+  }, []);
+
+  return (
+    <div className="h-full w-full overflow-hidden bg-[#1e1e1e]">
+      <div
+        ref={terminalRef}
+        className="h-full w-full"
+      />
+    </div>
+  );
+};
+
+export default Terminal;
+</file>
+
+<file path="frontend/src/components/ui/Card.tsx">
+import type { ReactNode } from "react";
+
+interface CardProps {
+  title?: string;
+  subtitle?: string;
+  children: ReactNode;
+  className?: string;
+}
+
+function Card({
+  title,
+  subtitle,
+  children,
+  className = "",
+}: CardProps) {
+  return (
+    <div
+      className={`
+        rounded-2xl
+        border
+        border-zinc-800
+        bg-zinc-900
+        p-7
+        shadow-lg
+        transition-all
+        duration-300
+        hover:-translate-y-1
+        hover:border-blue-500/40
+        hover:shadow-2xl
+        ${className}
+      `}
+    >
+      {(title || subtitle) && (
+        <div className="mb-6 border-b border-zinc-800 pb-4">
+          {title && (
+            <h2 className="text-xl font-semibold tracking-tight text-white">
+              {title}
+            </h2>
+          )}
+
+          {subtitle && (
+            <p className="mt-1 text-sm text-zinc-500">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      )}
+
+      {children}
+    </div>
+  );
+}
+
+export default Card;
+</file>
+
+<file path="frontend/src/pages/Login.tsx">
+import { useForm } from "react-hook-form";
+import { useNavigate, Link } from "react-router-dom";
+
+import { loginUser } from "../api/auth";
+
+import type { LoginData } from "../types/auth";
+
+function Login() {
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginData>();
+
+  const onSubmit = async (data: LoginData) => {
+    try {
+      const response = await loginUser(data);
+
+      localStorage.setItem("token", response.token);
+      localStorage.setItem("user", JSON.stringify(response.user));
+
+      navigate("/dashboard");
+    } catch (error: any) {
+      alert(
+        error.response?.data?.message ??
+          "Login failed"
+      );
+    }
+  };
+
+  return (
+    <div
+      style={{
+        maxWidth: "400px",
+        margin: "50px auto",
+      }}
+    >
+      <h1>Login</h1>
+
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <input
+          placeholder="Email"
+          {...register("email", {
+            required: "Email is required",
+          })}
+        />
+
+        <p>{errors.email?.message}</p>
+
+        <input
+          type="password"
+          placeholder="Password"
+          {...register("password", {
+            required: "Password is required",
+          })}
+        />
+
+        <p>{errors.password?.message}</p>
+
+        <button disabled={isSubmitting}>
+          {isSubmitting ? "Logging in..." : "Login"}
+        </button>
+      </form>
+
+      <br />
+
+      <Link to="/register">
+        Don't have an account? Register
+      </Link>
+    </div> // ✅ Added missing closing tag
+  );
+}
+
+export default Login;
+</file>
+
+<file path="frontend/src/services/fileApi.ts">
+import api from "../api/axios";
+
+export const createFile = async (
+  folderId: string,
+  data: { name: string; extension: string; content?: string }
+) => {
+  const res = await api.post(`/folders/${folderId}/files`, data);
+  return res.data;
+};
+
+export const renameFile = async (fileId: string, name: string) => {
+  const res = await api.patch(`/files/${fileId}`, { name });
+  return res.data;
+};
+
+export const deleteFile = async (fileId: string) => {
+  const res = await api.delete(`/files/${fileId}`);
+  return res.data;
+};
+
+export const getFile = async (fileId: string) => {
+  const res = await api.get(`/files/${fileId}`);
+  return res.data;
+};
+
+export const updateFile = async (
+    fileId: string,
+    content: string
+) => {
+    const res = await api.patch(`/files/${fileId}`, {
+        content,
+    });
+
+    return res.data;
+};
+</file>
+
+<file path="frontend/src/types/explorer.ts">
+
+</file>
+
+<file path="frontend/vite.config.ts">
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+  ],
+});
+</file>
+
+<file path="README.md">
+# stdy
+<br>
+Creating a study platform
+</file>
+
+<file path="backend/src/controllers/file.controller.ts">
+import { Request, Response } from "express";
+// ✅ REMOVED: import { FileType } from "@prisma/client"; - not an enum
+
+import {
+  createFile,
+  getFiles,
+  getFile,
+  updateFile,
+  deleteFile,
+} from "../services/file.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export const createFileController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const folderId = req.params.folderId as string;
+
+    const { name, extension, content } = req.body;
+
+    const file = await createFile(
+      userId,
+      folderId,
+      {
+        name,
+        extension: extension as string, // ✅ Changed from FileType to string
+        content,
+      }
+    );
+
+    return successResponse(
+      res,
+      201,
+      "File created successfully",
+      file
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to create file"
+    );
+  }
+};
+
+export const getFilesController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const folderId = req.params.folderId as string;
+
+    const files = await getFiles(
+      userId,
+      folderId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "Files fetched successfully",
+      files
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch files"
+    );
+  }
+};
+
+export const getFileController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const fileId = req.params.id as string;
+
+    const file = await getFile(
+      userId,
+      fileId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "File fetched successfully",
+      file
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        404,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to fetch file"
+    );
+  }
+};
+
+export const updateFileController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const fileId = req.params.id as string;
+
+    const file = await updateFile(
+      userId,
+      fileId,
+      req.body
+    );
+
+    return successResponse(
+      res,
+      200,
+      "File updated successfully",
+      file
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to update file"
+    );
+  }
+};
+
+export const deleteFileController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user!.userId;
+    const fileId = req.params.id as string;
+
+    await deleteFile(
+      userId,
+      fileId
+    );
+
+    return successResponse(
+      res,
+      200,
+      "File deleted successfully"
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return errorResponse(
+        res,
+        400,
+        error.message
+      );
+    }
+
+    return errorResponse(
+      res,
+      500,
+      "Failed to delete file"
+    );
+  }
+};
+</file>
+
+<file path="backend/src/controllers/user.controller.ts">
+import { Request, Response } from "express";
+
+import { getUsers } from "../services/user.service.js";
+
+import {
+  successResponse,
+  errorResponse,
+} from "../utils/response.js";
+
+export async function getUsersController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const users = await getUsers();
+
+    return successResponse(
+      res,
+      200,
+      "Users fetched successfully",
+      users
+    );
+  } catch {
+    return errorResponse(
+      res,
+      500,
+      "Unable to fetch users"
+    );
+  }
+}
+</file>
+
+<file path="backend/src/services/file.service.ts">
+// import { FileType } from "../../generated/prisma/index.js";
+import prisma from "../database/prisma.js";
+
+export const createFile = async (
+  userId: string,
+  folderId: string,
+  data: {
+    name: string;
+    extension: string;
+    content?: string;
+  }
+) => {
+  const folder = await prisma.folder.findFirst({
+    where: {
+      id: folderId,
+      project: {
+        owner: {
+          id: userId,
+        },
+      },
+    },
+  });
+
+  if (!folder) {
+    throw new Error("Folder not found");
+  }
+
+  const existingFile = await prisma.file.findFirst({
+    where: {
+      folderId,
+      name: data.name,
+    },
+  });
+
+  if (existingFile) {
+    throw new Error("File already exists.");
+  }
+
+  return prisma.file.create({
+    data: {
+      name: data.name,
+      extension: data.extension,
+      content: data.content ?? "",
+      folderId,
+      projectId: folder.projectId,
+    },
+  });
+};
+
+export const getFiles = async (
+  userId: string,
+  folderId: string
+) => {
+  const folder = await prisma.folder.findFirst({
+    where: {
+      id: folderId,
+      project: {
+        owner: {
+          id: userId,
+        },
+      },
+    },
+  });
+
+  if (!folder) {
+    throw new Error("Folder not found");
+  }
+
+  return prisma.file.findMany({
+    where: {
+      folderId,
+    },
+    orderBy: {
+      name: "asc",
+    },
+  });
+};
+
+export const getFile = async (
+  userId: string,
+  fileId: string
+) => {
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      folder: {
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  return file;
+};
+
+export const updateFile = async (
+  userId: string,
+  fileId: string,
+  data: {
+    name?: string;
+    extension?: string;
+    content?: string;
+    isPinned?: boolean;
+    isFavorite?: boolean;
+    folderId?: string;
+  }
+) => {
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      folder: {
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  if (data.folderId) {
+    const folder = await prisma.folder.findFirst({
+      where: {
+        id: data.folderId,
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    });
+
+    if (!folder) {
+      throw new Error("Destination folder not found");
+    }
+  }
+
+  return prisma.file.update({
+    where: {
+      id: fileId,
+    },
+    data,
+  });
+};
+
+export const deleteFile = async (
+  userId: string,
+  fileId: string
+) => {
+  const file = await prisma.file.findFirst({
+    where: {
+      id: fileId,
+      folder: {
+        project: {
+          owner: {
+            id: userId,
+          },
+        },
+      },
+    },
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  return prisma.file.delete({
+    where: {
+      id: fileId,
+    },
+  });
+};
+</file>
+
+<file path="backend/src/services/project.service.ts">
+import prisma from "../database/prisma.js";
+
+export const createProject = async (
+  userId: string,
+  data: {
+    name: string;
+    description?: string;
+  }
+) => {
+  const existingProject = await prisma.project.findFirst({
+    where: {
+      owner: {
+        id: userId,
+      },
+      name: data.name,
+    },
+  });
+
+  if (existingProject) {
+    throw new Error("Project already exists.");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const project = await tx.project.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        owner: {
+          connect: {
+            id: userId,
+          },
+        },
+      },
+    });
+
+    await tx.folder.create({
+      data: {
+        name: "Day 1",
+        type: "DAY",
+        dayNumber: 1,
+        parentId: null,
+        projectId: project.id,
+      },
+    });
+
+    return project;
+  });
+};
+
+export const getProjects = async (userId: string) => {
+  return prisma.project.findMany({
+    where: {
+      owner: {
+        id: userId,
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+};
+
+export const getProject = async (
+  userId: string,
+  projectId: string
+) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+    include: {
+      folders: {
+        include: {
+          children: true,
+          files: true,
+        },
+      },
+      files: true,
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  return project;
+};
+
+export const updateProject = async (
+  userId: string,
+  projectId: string,
+  data: {
+    name?: string;
+    description?: string;
+  }
+) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  return prisma.project.update({
+    where: {
+      id: projectId,
+    },
+    data,
+  });
+};
+
+export const deleteProject = async (
+  userId: string,
+  projectId: string
+) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      owner: {
+        id: userId,
+      },
+    },
+  });
+
+  if (!project) {
+    throw new Error("Project not found");
+  }
+
+  return prisma.project.delete({
+    where: {
+      id: projectId,
+    },
+  });
+};
+</file>
+
+<file path="frontend/src/pages/Dashboard.tsx">
+import { useEffect, useState } from "react";
+
+import DashboardLayout from "../components/layout/DashboardLayout";
+
+import TodayCard from "../components/cards/TodayCard";
+import CalendarCard from "../components/cards/CalendarCard";
+import RecentDays from "../components/cards/RecentDays";
+import DeadlineCard from "../components/cards/DeadlineCard";
+import ProjectGrid from "../components/Dashboard/ProjectGrid";
+
+import {
+  getAllDays,
+  type Day,
+} from "../services/dayService";
+
+function Dashboard() {
+  const [days, setDays] = useState<Day[]>([]);
+
+  useEffect(() => {
+    async function loadDays() {
+      try {
+        const data = await getAllDays();
+        setDays(data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadDays();
+  }, []);
+
+  const today = new Date();
+
+  const greeting =
+    today.getHours() < 12
+      ? "Good Morning"
+      : today.getHours() < 18
+      ? "Good Afternoon"
+      : "Good Evening";
+
+  const date = today.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <DashboardLayout>
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold text-white">
+          {greeting}, Amrit
+        </h1>
+
+        <p className="mt-2 text-zinc-500">
+          {date}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-12 gap-6">
+        <div className="col-span-5">
+          <TodayCard days={days} />
+        </div>
+
+        <div className="col-span-7">
+          <CalendarCard days={days} />
+        </div>
+
+        <div className="col-span-7">
+          <RecentDays days={days} />
+        </div>
+
+        <div className="col-span-5">
+          <DeadlineCard />
+        </div>
+      </div>
+
+      <div className="mt-10">
+        <h2 className="mb-4 text-2xl font-bold text-white">
+          Projects
+        </h2>
+
+        <ProjectGrid />
+      </div>
+    </DashboardLayout>
+  );
+}
+
+export default Dashboard;
+</file>
+
+<file path="frontend/src/pages/Workspace.tsx">
+import { useParams } from "react-router-dom";
+import {
+  Panel,
+  PanelGroup,
+  PanelResizeHandle,
+} from "react-resizable-panels";
+
+import Explorer from "../components/Explorer/Explorer";
+import CodeEditor from "../components/Editor/CodeEditor";
+import Terminal from "../components/Terminal/Terminal";
+
+const Workspace = () => {
+  const { projectId } = useParams();
+
+  if (!projectId) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-[#1e1e1e] text-white">
+        Project not found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen overflow-hidden bg-[#1e1e1e]">
+      <PanelGroup
+        direction="horizontal"
+        autoSaveId="workspace-layout"
+      >
+        <Panel
+          defaultSize={22}
+          minSize={15}
+          maxSize={40}
+        >
+          <Explorer projectId={projectId} />
+        </Panel>
+
+        <PanelResizeHandle className="w-[3px] bg-zinc-800 transition-colors hover:bg-blue-500" />
+
+        <Panel defaultSize={78}>
+          <PanelGroup
+            direction="vertical"
+            autoSaveId="editor-layout"
+          >
+            <Panel
+              defaultSize={75}
+              minSize={35}
+            >
+              <CodeEditor />
+            </Panel>
+
+            <PanelResizeHandle className="h-[3px] bg-zinc-800 transition-colors hover:bg-blue-500" />
+
+            <Panel
+              defaultSize={25}
+              minSize={10}
+              maxSize={60}
+            >
+              <Terminal />
+            </Panel>
+          </PanelGroup>
+        </Panel>
+      </PanelGroup>
+    </div>
+  );
+};
+
+export default Workspace;
+</file>
+
+<file path="backend/package.json">
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "StudyOS Backend",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "keywords": [
+    "studyos",
+    "backend",
+    "express",
+    "typescript"
+  ],
+  "author": "Amritpal Singh",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "node-pty": "^1.1.0",
+    "prisma": "^6.19.3",
+    "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.1.1",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  }
+}
+</file>
+
+<file path="backend/src/app.ts">
+import express from "express";
+import cors from "cors";
+
+import healthRoutes from "./routes/health.routes.js";
+import userRoutes from "./routes/user.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import dayRoutes from "./routes/day.routes.js";
+import fileRoutes from "./routes/file.routes.js";
+import projectRoutes from "./routes/project.routes.js";
+import folderRoutes from "./routes/folder.routes.js";
+import treeRoutes from "./routes/tree.routes.js";
+import fileVersionRoutes from "./routes/fileVersion.routes.js";
+
+
+const app = express();
+
+// ✅ FIXED: Add CORS with specific origin
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  credentials: true,
+}));
+
+app.use(express.json());
+
+app.use("/api/health", healthRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/days", dayRoutes);
+app.use("/api", fileRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api", folderRoutes);
+app.use("/api", treeRoutes);
+app.use("/api", fileVersionRoutes);
+
+
+export default app;
+</file>
+
+<file path="frontend/src/App.tsx">
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import Journey from "./pages/Journey";
+
+import Favorites from "./pages/Favorites";
+import Settings from "./pages/Settings";
+import Workspace from "./pages/Workspace";
+
+import ProtectedRoute from "./components/ProtectedRoute";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+
+        <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/workspace/:projectId"
+          element={
+            <ProtectedRoute>
+              <Workspace />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/journey"
+          element={
+            <ProtectedRoute>
+              <Journey />
+            </ProtectedRoute>
+          }
+        />
+
+
+
+        <Route
+          path="/favorites"
+          element={
+            <ProtectedRoute>
+              <Favorites />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+</file>
+
+<file path="frontend/src/main.tsx">
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { EditorProvider } from "./context/EditorContext";
+import "./index.css";
+
+
+import App from "./App";
+
+const queryClient = new QueryClient();
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <EditorProvider>
+  <App />
+</EditorProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  </StrictMode>
+);
+</file>
+
+<file path="frontend/package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.19",
+    "@fullcalendar/daygrid": "^6.1.19",
+    "@fullcalendar/interaction": "^6.1.19",
+    "@fullcalendar/react": "^6.1.19",
+    "@monaco-editor/react": "^4.7.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.101.4",
+    "@tanstack/react-query-devtools": "^5.101.4",
+    "axios": "^1.18.1",
+    "lucide-react": "^1.27.0",
+    "monaco-editor": "^0.53.0",
+    "react": "^19.2.7",
+    "react-calendar": "^6.0.1",
+    "react-dom": "^19.2.7",
+    "react-hook-form": "^7.83.0",
+    "react-icons": "^5.7.0",
+    "react-resizable-panels": "^3.0.6",
+    "react-router-dom": "^7.11.0",
+    "tailwindcss": "^4.3.3",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.62.0",
+    "vite": "^8.1.1"
+  }
+}
+</file>
+
+<file path="backend/prisma/schema.prisma">
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FolderType {
+  NORMAL
+  DAY
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum DayStatus {
+  ACTIVE
+  COMPLETED
+  SKIPPED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+
+  projects  Project[]
+  days      Day[]      // ✅ Added: Relation to Day
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+}
+
+model Project {
+  id          String         @id @default(cuid())
+  name        String
+  description String?
+
+  status      ProjectStatus  @default(ACTIVE)
+
+  ownerId     String
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  folders     Folder[]
+  files       File[]
+
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Folder {
+  id          String      @id @default(cuid())
+
+  name        String
+  type        FolderType  @default(NORMAL)
+
+  /// only used if type == DAY
+  dayNumber   Int?
+
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  parentId    String?
+  parent      Folder?     @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+
+  children    Folder[]    @relation("FolderHierarchy")
+
+  files       File[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([projectId])
+  @@index([parentId])
+  @@index([type])
+}
+
+model File {
+  id          String      @id @default(cuid())
+
+  name        String
+  extension   String
+
+  content     String      @db.Text
+
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  folderId    String?
+  folder      Folder?     @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  versions    FileVersion[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([projectId])
+  @@index([folderId])
+}
+
+model FileVersion {
+  id          String      @id @default(cuid())
+
+  fileId       String
+  file         File        @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  content      String      @db.Text
+  version      Int
+
+  createdAt    DateTime    @default(now())
+
+  @@unique([fileId, version])
+}
+
+// ✅ ADDED: Day model
+model Day {
+  id         String    @id @default(cuid())
+  dayNumber  Int
+  title      String
+  date       DateTime
+  studyTime  Int?
+  status     DayStatus @default(ACTIVE)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([dayNumber])
+}
+</file>
+
+</files>

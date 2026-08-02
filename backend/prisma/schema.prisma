@@ -18,16 +18,26 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum DayStatus {
+  ACTIVE
+  COMPLETED
+  SKIPPED
+}
+
 model User {
-  id        String    @id @default(cuid())
-  name      String
-  email     String    @unique
-  password  String
+  id                String    @id @default(cuid())
+  name              String
+  email             String    @unique
+  password          String
 
-  projects  Project[]
+  defaultProjectId  String?   // ✅ Foreign key field
+  defaultProject    Project?  @relation("UserDefaultProject", fields: [defaultProjectId], references: [id]) // ✅ Added relation
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  projects          Project[]
+  days              Day[]
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now())
 }
 
 model Project {
@@ -39,6 +49,8 @@ model Project {
 
   ownerId     String
   owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  defaultForUsers User[]      @relation("UserDefaultProject") // ✅ Users who have this as default
 
   folders     Folder[]
   files       File[]
@@ -109,4 +121,22 @@ model FileVersion {
   createdAt    DateTime    @default(now())
 
   @@unique([fileId, version])
+}
+
+model Day {
+  id         String    @id @default(cuid())
+  dayNumber  Int
+  title      String
+  date       DateTime
+  studyTime  Int?
+  status     DayStatus @default(ACTIVE)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([dayNumber])
 }

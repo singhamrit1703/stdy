@@ -5,13 +5,17 @@ export const createFolder = async (
   projectId: string,
   data: {
     name: string;
-    parentId?: string;
+    type?: "NORMAL" | "DAY";
+    dayNumber?: number;
+    parentId?: string | null;
   }
 ) => {
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
   });
 
@@ -32,24 +36,12 @@ export const createFolder = async (
     }
   }
 
-  const existingFolder = await prisma.folder.findFirst({
-    where: {
-      projectId,
-      parentId: data.parentId ?? null,
-      name: data.name,
-    },
-  });
-
-  if (existingFolder) {
-    throw new Error("Folder already exists.");
-  }
-
   return prisma.folder.create({
     data: {
       name: data.name,
-      type: "NORMAL",
-      dayNumber: null,
-      parentId: data.parentId ?? null,
+      type: data.type || "NORMAL",
+      dayNumber: data.dayNumber,
+      parentId: data.parentId,
       projectId,
     },
   });
@@ -62,7 +54,9 @@ export const getFolders = async (
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
-      userId,
+      owner: {
+        id: userId,
+      },
     },
   });
 
@@ -74,11 +68,10 @@ export const getFolders = async (
     where: {
       projectId,
     },
-    include: {
-      children: true,
-      files: true,
-    },
     orderBy: [
+      {
+        type: "asc",
+      },
       {
         dayNumber: "asc",
       },
@@ -97,7 +90,9 @@ export const getFolder = async (
     where: {
       id: folderId,
       project: {
-        userId,
+        owner: {
+          id: userId,
+        },
       },
     },
     include: {
@@ -118,21 +113,17 @@ export const updateFolder = async (
   folderId: string,
   data: {
     name?: string;
-    parentId?: string;
+    parentId?: string | null;
   }
 ) => {
   const folder = await prisma.folder.findFirst({
     where: {
       id: folderId,
       project: {
-        userId,
+        owner: {
+          id: userId,
+        },
       },
-    },
-    select: {
-      id: true,
-      projectId: true,
-      parentId: true,
-      type: true,
     },
   });
 
@@ -140,8 +131,22 @@ export const updateFolder = async (
     throw new Error("Folder not found");
   }
 
-  if (folder.type === "DAY" && data.parentId !== undefined) {
-    throw new Error("Day folders cannot be moved.");
+  // Block renaming DAY folders
+  if (folder.type === "DAY" && data.name && data.name !== folder.name) {
+    throw new Error("Day folders cannot be renamed");
+  }
+
+  if (data.parentId) {
+    const parent = await prisma.folder.findFirst({
+      where: {
+        id: data.parentId,
+        projectId: folder.projectId,
+      },
+    });
+
+    if (!parent) {
+      throw new Error("Parent folder not found");
+    }
   }
 
   return prisma.folder.update({
@@ -160,14 +165,10 @@ export const deleteFolder = async (
     where: {
       id: folderId,
       project: {
-        userId,
+        owner: {
+          id: userId,
+        },
       },
-    },
-    select: {
-      id: true,
-      projectId: true,
-      parentId: true,
-      type: true,
     },
   });
 
@@ -175,8 +176,9 @@ export const deleteFolder = async (
     throw new Error("Folder not found");
   }
 
+  // Block deleting DAY folders
   if (folder.type === "DAY") {
-    throw new Error("Day folders cannot be deleted.");
+    throw new Error("Day folders cannot be deleted");
   }
 
   return prisma.folder.delete({

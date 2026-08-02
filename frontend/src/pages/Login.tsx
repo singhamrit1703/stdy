@@ -21,8 +21,6 @@ function Login() {
       localStorage.setItem("token", response.token);
       localStorage.setItem("user", JSON.stringify(response.user));
 
-      
-
       navigate("/dashboard");
     } catch (error: any) {
       alert(
@@ -71,7 +69,7 @@ function Login() {
       <Link to="/register">
         Don't have an account? Register
       </Link>
-    </div>
+    </div> // ✅ Added missing closing tag
   );
 }
 

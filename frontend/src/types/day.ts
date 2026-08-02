@@ -10,3 +10,5 @@ export interface StudyDay {
   title: string;
   files: StudyFile[];
 }
+
+export type DayStatus = "ACTIVE" | "COMPLETED" | "SKIPPED"; 

@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import api from "../../api/axios";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
 
@@ -10,10 +11,24 @@ interface TodayCardProps {
   days: Day[];
 }
 
-function TodayCard({
-  days,
-}: TodayCardProps) {
+function TodayCard({ days }: TodayCardProps) {
   const navigate = useNavigate();
+  const [defaultProjectId, setDefaultProjectId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch users default project
+  useEffect(() => {
+    api
+      .get("/users/me")
+      .then((res) => {
+        setDefaultProjectId(res.data.data.defaultProjectId);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch default project:", err);
+        setDefaultProjectId(null);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const todayDay = useMemo(() => {
     const today = new Date();
@@ -29,11 +44,17 @@ function TodayCard({
     });
   }, [days]);
 
+  // Navigate to workspace if default project exists, otherwise fallback to Journey
+  function handleContinue() {
+    if (defaultProjectId) {
+      navigate(`/workspace/${defaultProjectId}`);
+    } else {
+      navigate("/journey");
+    }
+  }
+
   return (
-    <Card
-      title="Today's Day"
-      subtitle="Continue where you left off"
-    >
+    <Card title="Today's Day" subtitle="Continue where you left off">
       {!todayDay ? (
         <div className="space-y-6">
           <div>
@@ -46,9 +67,7 @@ function TodayCard({
             </p>
           </div>
 
-          <Button
-            onClick={() => navigate("/journey")}
-          >
+          <Button onClick={handleContinue}>
             Open Journey
           </Button>
         </div>
@@ -84,9 +103,7 @@ function TodayCard({
             </p>
           </div>
 
-          <Button
-            onClick={() => navigate("/journey")}
-          >
+          <Button onClick={handleContinue}>
             Continue
           </Button>
         </div>

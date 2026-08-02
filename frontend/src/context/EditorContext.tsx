@@ -41,15 +41,13 @@ export const EditorProvider = ({
   const [activeFile, setActiveFile] =
     useState<OpenFile | null>(null);
 
+  // ✅ FIXED: Dedup check inside functional updater
   const openFile = (file: OpenFile) => {
-    const exists = openFiles.find(
-      (f) => f.id === file.id
-    );
-
-    if (!exists) {
-      setOpenFiles((prev) => [...prev, file]);
-    }
-
+    setOpenFiles((prev) => {
+      const exists = prev.find((f) => f.id === file.id);
+      if (exists) return prev;
+      return [...prev, file];
+    });
     setActiveFile(file);
   };
 

@@ -9,6 +9,7 @@ import DeadlineCard from "../components/cards/DeadlineCard";
 import ProjectGrid from "../components/Dashboard/ProjectGrid";
 
 import {
+  createDay,
   getAllDays,
   type Day,
 } from "../services/dayService";
@@ -17,8 +18,9 @@ function Dashboard() {
   const [days, setDays] = useState<Day[]>([]);
 
   useEffect(() => {
-    async function loadDays() {
+    async function init() {
       try {
+        await createDay(); // ✅ no-ops if today's Day already exists
         const data = await getAllDays();
         setDays(data);
       } catch (error) {
@@ -26,7 +28,7 @@ function Dashboard() {
       }
     }
 
-    loadDays();
+    init();
   }, []);
 
   const today = new Date();

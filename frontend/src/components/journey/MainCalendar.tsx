@@ -13,8 +13,8 @@ import { buildCalendar } from "./calendar/calendarUtils";
 
 interface MainCalendarProps {
   days: Day[];
-  selectedDay: Day | null;
-  onSelect: (day: Day) => void;
+  selectedDate: Date | null; // ✅ Changed from selectedDay
+  onSelect: (date: Date) => void; // ✅ Changed from onSelect: (day: Day) => void
 }
 
 const months = [
@@ -44,8 +44,8 @@ const weekDays = [
 
 function MainCalendar({
   days,
-  selectedDay,
-  onSelect,
+  selectedDate, // ✅ Changed from selectedDay
+  onSelect, // ✅ Changed from onSelect
 }: MainCalendarProps) {
   const today = new Date();
 
@@ -123,8 +123,8 @@ function MainCalendar({
             day={day}
             currentDate={currentDate}
             days={days}
-            selectedDay={selectedDay}
-            onSelect={onSelect}
+            selectedDate={selectedDate} // ✅ Changed from selectedDay
+            onSelect={onSelect} // ✅ Changed from onSelect (now passes Date)
           />
         ))}
       </div>

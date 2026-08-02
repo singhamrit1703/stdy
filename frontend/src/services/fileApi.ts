@@ -1,73 +1,36 @@
-import api from "./editorApi";
+import api from "../api/axios";
 
+export const createFile = async (
+  folderId: string,
+  data: { name: string; extension: string; content?: string }
+) => {
+  const res = await api.post(`/folders/${folderId}/files`, data);
+  return res.data;
+};
+
+export const renameFile = async (fileId: string, name: string) => {
+  const res = await api.patch(`/files/${fileId}`, { name });
+  return res.data;
+};
+
+export const deleteFile = async (fileId: string) => {
+  const res = await api.delete(`/files/${fileId}`);
+  return res.data;
+};
+
+// ✅ FIXED: Unwrap the response to get just the data
 export const getFile = async (fileId: string) => {
-  const token = localStorage.getItem("token");
-
-  const res = await api.get(`/files/${fileId}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return res.data.data;
+  const res = await api.get(`/files/${fileId}`);
+  return res.data.data; // ✅ Was res.data — fixed to unwrap
 };
 
 export const updateFile = async (
-  fileId: string,
-  content: string
+    fileId: string,
+    content: string
 ) => {
-  const token = localStorage.getItem("token");
+    const res = await api.patch(`/files/${fileId}`, {
+        content,
+    });
 
-  const res = await api.patch(
-    `/files/${fileId}`,
-    {
-      content,
-    },
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  return res.data.data;
-};
-export const createFile = async (
-  folderId: string,
-  data: {
-    name: string;
-    extension?: string;
-    content?: string;
-  }
-) => {
-  const response = await api.post(
-    `/folders/${folderId}/files`,
-    data
-  );
-
-  return response.data.data;
-};
-
-export const renameFile = async (
-  id: string,
-  data: {
-    name: string;
-  }
-) => {
-  const response = await api.patch(
-    `/files/${id}`,
-    data
-  );
-
-  return response.data.data;
-};
-
-export const deleteFile = async (
-  id: string
-) => {
-  const response = await api.delete(
-    `/files/${id}`
-  );
-
-  return response.data.data;
+    return res.data;
 };

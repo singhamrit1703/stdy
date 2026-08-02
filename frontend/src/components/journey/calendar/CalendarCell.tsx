@@ -4,15 +4,15 @@ interface CalendarCellProps {
   day: number | null;
   currentDate: Date;
   days: Day[];
-  selectedDay: Day | null;
-  onSelect: (day: Day) => void;
+  selectedDate: Date | null;
+  onSelect: (date: Date) => void;
 }
 
 function CalendarCell({
   day,
   currentDate,
   days,
-  selectedDay,
+  selectedDate,
   onSelect,
 }: CalendarCellProps) {
   if (day === null) {
@@ -20,6 +20,12 @@ function CalendarCell({
   }
 
   const today = new Date();
+
+  const cellDate = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    day
+  );
 
   const isToday =
     today.getDate() === day &&
@@ -37,9 +43,10 @@ function CalendarCell({
   });
 
   const isSelected =
-    studyDay !== undefined &&
-    selectedDay !== null &&
-    studyDay.id === selectedDay.id;
+    selectedDate !== null &&
+    selectedDate.getDate() === day &&
+    selectedDate.getMonth() === currentDate.getMonth() &&
+    selectedDate.getFullYear() === currentDate.getFullYear();
 
   let statusClasses =
     "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700";
@@ -56,7 +63,7 @@ function CalendarCell({
           "border-blue-600 bg-blue-950/40 text-blue-200 hover:border-blue-500";
         break;
 
-      case "INCOMPLETE":
+      case "SKIPPED":
         statusClasses =
           "border-red-600 bg-red-950/40 text-red-200 hover:border-red-500";
         break;
@@ -64,28 +71,20 @@ function CalendarCell({
   }
 
   if (isToday) {
-    statusClasses =
-      "border-yellow-500 bg-yellow-500/20 text-yellow-100";
+    statusClasses = "border-yellow-500 bg-yellow-500/20 text-yellow-100";
   }
 
   if (isSelected) {
-    statusClasses =
-      "border-2 border-blue-500 bg-blue-600 text-white";
+    statusClasses = "border-2 border-blue-500 bg-blue-600 text-white";
   }
 
   return (
     <button
-      onClick={() => {
-        if (studyDay) {
-          onSelect(studyDay);
-        }
-      }}
+      onClick={() => onSelect(cellDate)}
       className={`aspect-square rounded-xl border transition-all duration-200 ${statusClasses}`}
     >
       <div className="flex h-full flex-col items-center justify-center gap-2">
-        <span className="text-base font-semibold">
-          {day}
-        </span>
+        <span className="text-base font-semibold">{day}</span>
 
         {studyDay && (
           <div

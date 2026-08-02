@@ -1,76 +1,58 @@
 import { useState } from "react";
-
-import Button from "../ui/Button";
+import { X } from "lucide-react";
 
 interface CreateDayModalProps {
   open: boolean;
   onClose: () => void;
-  onCreate: (title: string) => Promise<void>;
+  onCreate: () => void; // ✅ FIXED: Removed title parameter
 }
 
-function CreateDayModal({
-  open,
-  onClose,
-  onCreate,
-}: CreateDayModalProps) {
+function CreateDayModal({ open, onClose, onCreate }: CreateDayModalProps) {
   const [title, setTitle] = useState("");
-  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onCreate(); // ✅ Call without title
+    setTitle("");
+  };
 
   if (!open) return null;
 
-  async function handleSubmit() {
-    if (!title.trim()) return;
-
-    setLoading(true);
-
-    await onCreate(title);
-
-    setTitle("");
-    setLoading(false);
-
-    onClose();
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-7">
-
-        <h2 className="text-2xl font-bold text-white">
-          Create Study Day
-        </h2>
-
-        <p className="mt-2 text-sm text-zinc-500">
-          Enter the topic for today's study session.
-        </p>
-
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Graphs"
-          className="mt-6 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white outline-none focus:border-blue-500"
-        />
-
-        <div className="mt-7 flex justify-end gap-3">
-
-          <Button
-            variant="secondary"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-md rounded-lg bg-[#1e1e1e] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-white">Create New Day</h2>
+          <button
             onClick={onClose}
+            className="text-zinc-400 hover:text-white"
           >
-            Cancel
-          </Button>
-
-          <Button
-            onClick={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? "Creating..." : "Create"}
-          </Button>
-
+            <X size={20} />
+          </button>
         </div>
 
-      </div>
+        <form onSubmit={handleSubmit} className="mt-4">
+          <p className="mb-4 text-sm text-zinc-400">
+            The day will be automatically titled with the next day number.
+          </p>
 
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="flex-1 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Create Day
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded bg-zinc-700 px-4 py-2 text-white hover:bg-zinc-600"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

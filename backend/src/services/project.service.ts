@@ -25,7 +25,6 @@ export const createProject = async (
       data: {
         name: data.name,
         description: data.description,
-
         owner: {
           connect: {
             id: userId,
@@ -136,9 +135,24 @@ export const deleteProject = async (
     throw new Error("Project not found");
   }
 
-  return prisma.project.delete({
-    where: {
-      id: projectId,
-    },
+  return prisma.$transaction(async (tx) => {
+    // Clear defaultProjectId if it points to the project being deleted
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { defaultProjectId: true },
+    });
+
+    if (user?.defaultProjectId === projectId) {
+      await tx.user.update({
+        where: { id: userId },
+        data: { defaultProjectId: null },
+      });
+    }
+
+    return tx.project.delete({
+      where: {
+        id: projectId,
+      },
+    });
   });
 };
