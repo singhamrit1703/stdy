@@ -242,3 +242,79 @@ export async function getDayActivity(userId: string, date: string) {
     folders: Array.from(entry.folders.values()),
   }));
 }
+
+export async function getDayDetail(userId: string, dayId: string) {
+  const day = await prisma.day.findFirst({
+    where: { id: dayId, userId },
+  });
+
+  if (!day) {
+    throw new Error("Day not found");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { defaultProjectId: true },
+  });
+
+  let codeFiles: { id: string; name: string; extension: string; updatedAt: Date }[] = [];
+  let notes: { id: string; name: string; extension: string; updatedAt: Date }[] = [];
+  let folderId: string | null = null;
+
+  if (user?.defaultProjectId) {
+    const folder = await prisma.folder.findFirst({
+      where: {
+        projectId: user.defaultProjectId,
+        type: "DAY",
+        dayNumber: day.dayNumber,
+      },
+      include: { files: true },
+    });
+
+    if (folder) {
+      folderId = folder.id;
+
+      for (const file of folder.files) {
+        const entry = {
+          id: file.id,
+          name: file.name,
+          extension: file.extension,
+          updatedAt: file.updatedAt,
+        };
+        if (file.extension.toLowerCase() === "md") {
+          notes.push(entry);
+        } else {
+          codeFiles.push(entry);
+        }
+      }
+    }
+  }
+
+  return {
+    day,
+    projectId: user?.defaultProjectId ?? null,
+    folderId,
+    codeFiles,
+    notes,
+  };
+}
+
+export async function updateDayDetails(
+  userId: string,
+  dayId: string,
+  data: { topics?: string[]; summary?: string }
+) {
+  const day = await prisma.day.findFirst({
+    where: { id: dayId, userId },
+  });
+
+  if (!day) {
+    throw new Error("Day not found");
+  }
+
+  return prisma.day.update({
+    where: { id: dayId },
+    data,
+  });
+}
+

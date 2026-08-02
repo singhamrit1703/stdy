@@ -167,3 +167,30 @@ export async function getDayActivityController(
     return errorResponse(res, 500, "Failed to fetch day activity");
   }
 }
+
+
+import { getDayDetail, updateDayDetails } from "../services/day.service.js";
+
+export async function getDayDetailController(req: Request, res: Response) {
+  try {
+    const userId = req.user!.userId;
+    const dayId = req.params.id as string;
+    const detail = await getDayDetail(userId, dayId);
+    return successResponse(res, 200, "Day detail fetched successfully", detail);
+  } catch (error) {
+    if (error instanceof Error) return errorResponse(res, 404, error.message);
+    return errorResponse(res, 500, "Failed to fetch day detail");
+  }
+}
+
+export async function updateDayDetailsController(req: Request, res: Response) {
+  try {
+    const userId = req.user!.userId;
+    const dayId = req.params.id as string;
+    const day = await updateDayDetails(userId, dayId, req.body);
+    return successResponse(res, 200, "Day updated successfully", day);
+  } catch (error) {
+    if (error instanceof Error) return errorResponse(res, 400, error.message);
+    return errorResponse(res, 500, "Failed to update day");
+  }
+}

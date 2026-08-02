@@ -130,6 +130,8 @@ model Day {
   date       DateTime
   studyTime  Int?
   status     DayStatus @default(ACTIVE)
+  topics     String[]  @default([])   
+  summary    String?   @db.Text        
   userId     String
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 

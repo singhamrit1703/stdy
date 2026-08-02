@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Journey from "./pages/Journey";
+import DayDetail from "./pages/DayDetail"; // ✅ ADDED
 
 import Favorites from "./pages/Favorites";
 import Settings from "./pages/Settings";
@@ -46,7 +47,15 @@ function App() {
           }
         />
 
-
+        {/* ✅ NEW: Day Detail page route */}
+        <Route
+          path="/journey/day/:dayId"
+          element={
+            <ProtectedRoute>
+              <DayDetail />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/favorites"

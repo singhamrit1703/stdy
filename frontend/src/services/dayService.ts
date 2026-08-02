@@ -7,6 +7,8 @@ export interface Day {
   title: string;
   date: string;
   studyTime: number;
+  topics: string[];
+  summary: string | null;
   status: "ACTIVE" | "COMPLETED" | "SKIPPED";
 }
 
@@ -30,7 +32,7 @@ export async function updateDay(id: string, data: Partial<Day>) {
   return res.data.data;
 }
 
-// ✅ Activity types — matches the nested folders-with-files shape from the backend
+// Activity types  matches the nested folders-with-files shape from the backend
 export interface ActivityFile {
   id: string;
   name: string;
@@ -52,5 +54,32 @@ export async function getDayActivity(date: string) {
   const res = await api.get<ApiResponse<ActivityGroup[]>>(
     `/days/${date}/activity`
   );
+  return res.data.data;
+}
+export interface DayDetailFile {
+  id: string;
+  name: string;
+  extension: string;
+  updatedAt: string;
+}
+
+export interface DayDetail {
+  day: Day;
+  projectId: string | null;
+  folderId: string | null; // ✅ NEW
+  codeFiles: DayDetailFile[];
+  notes: DayDetailFile[];
+}
+
+export async function getDayDetail(dayId: string) {
+  const res = await api.get<ApiResponse<DayDetail>>(`/days/${dayId}/detail`);
+  return res.data.data;
+}
+
+export async function updateDayDetails(
+  dayId: string,
+  data: { topics?: string[]; summary?: string }
+) {
+  const res = await api.patch<ApiResponse<Day>>(`/days/${dayId}/details`, data);
   return res.data.data;
 }
