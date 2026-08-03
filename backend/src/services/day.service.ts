@@ -36,15 +36,21 @@ export async function createTodayDay(userId: string, title?: string) {
     },
   });
 
-  // ✅ Create the next project-local Day folder in the default project
+  // ✅ Create the next project-local Day folder and store its ID on the Day
   if (user.defaultProjectId) {
-    await createNextProjectDayFolder(user.defaultProjectId, today);
+    const folder = await createNextProjectDayFolder(user.defaultProjectId, today);
+    if (folder) {
+      await prisma.day.update({
+        where: { id: day.id },
+        data: { folderId: folder.id },
+      });
+    }
   }
 
   return { created: true, day };
 }
 
-// ✅ NEW: creates the next sequential Day folder for a project, project-local numbering
+// ✅ NEW: creates the next sequential Day folder for a project, returns the created folder
 export async function createNextProjectDayFolder(projectId: string, date: Date) {
   const dayStart = new Date(date);
   dayStart.setHours(0, 0, 0, 0);
@@ -59,7 +65,7 @@ export async function createNextProjectDayFolder(projectId: string, date: Date) 
     },
   });
 
-  if (alreadyToday) return;
+  if (alreadyToday) return null;
 
   const existingCount = await prisma.folder.count({
     where: { projectId, type: "DAY" },
@@ -67,7 +73,7 @@ export async function createNextProjectDayFolder(projectId: string, date: Date) 
 
   const nextLocalNumber = existingCount + 1;
 
-  await prisma.folder.create({
+  const folder = await prisma.folder.create({
     data: {
       name: `Day ${nextLocalNumber}`,
       type: "DAY",
@@ -76,6 +82,8 @@ export async function createNextProjectDayFolder(projectId: string, date: Date) 
       projectId,
     },
   });
+
+  return folder;
 }
 
 export async function getAllDays(userId: string) {
@@ -126,6 +134,8 @@ export async function updateDay(
     title?: string;
     studyTime?: number;
     status?: "ACTIVE" | "COMPLETED" | "SKIPPED";
+    topics?: string[];
+    summary?: string;
   }
 ) {
   const day = await prisma.day.findFirst({
@@ -141,6 +151,14 @@ export async function updateDay(
 
   if (data.studyTime !== undefined && data.studyTime < 0) {
     throw new Error("Study time cannot be negative");
+  }
+
+  // ✅ If title changes, update the folder name too
+  if (data.title && data.title !== day.title && day.folderId) {
+    await prisma.folder.update({
+      where: { id: day.folderId },
+      data: { name: `Day ${day.dayNumber} · ${data.title}` },
+    });
   }
 
   return prisma.day.update({
@@ -243,9 +261,11 @@ export async function getDayActivity(userId: string, date: string) {
   }));
 }
 
+// ✅ Get day detail with files - uses folderId from Day record
 export async function getDayDetail(userId: string, dayId: string) {
   const day = await prisma.day.findFirst({
     where: { id: dayId, userId },
+    
   });
 
   if (!day) {
@@ -259,9 +279,31 @@ export async function getDayDetail(userId: string, dayId: string) {
 
   let codeFiles: { id: string; name: string; extension: string; updatedAt: Date }[] = [];
   let notes: { id: string; name: string; extension: string; updatedAt: Date }[] = [];
-  let folderId: string | null = null;
 
-  if (user?.defaultProjectId) {
+  // ✅ If the Day has a folderId, use it directly
+  if (day.folderId) {
+    const folder = await prisma.folder.findUnique({
+      where: { id: day.folderId },
+      include: { files: true },
+    });
+
+    if (folder) {
+      for (const file of folder.files) {
+        const entry = {
+          id: file.id,
+          name: file.name,
+          extension: file.extension,
+          updatedAt: file.updatedAt,
+        };
+        if (file.extension.toLowerCase() === "md" || file.extension.toLowerCase() === "txt") {
+          notes.push(entry);
+        } else {
+          codeFiles.push(entry);
+        }
+      }
+    }
+  } else if (user?.defaultProjectId) {
+    // ✅ Fallback: try to find the folder by dayNumber (backward compatibility)
     const folder = await prisma.folder.findFirst({
       where: {
         projectId: user.defaultProjectId,
@@ -272,8 +314,6 @@ export async function getDayDetail(userId: string, dayId: string) {
     });
 
     if (folder) {
-      folderId = folder.id;
-
       for (const file of folder.files) {
         const entry = {
           id: file.id,
@@ -281,7 +321,7 @@ export async function getDayDetail(userId: string, dayId: string) {
           extension: file.extension,
           updatedAt: file.updatedAt,
         };
-        if (file.extension.toLowerCase() === "md") {
+        if (file.extension.toLowerCase() === "md" || file.extension.toLowerCase() === "txt") {
           notes.push(entry);
         } else {
           codeFiles.push(entry);
@@ -290,19 +330,24 @@ export async function getDayDetail(userId: string, dayId: string) {
     }
   }
 
+  // Sort files by name
+  codeFiles.sort((a, b) => a.name.localeCompare(b.name));
+  notes.sort((a, b) => a.name.localeCompare(b.name));
+
   return {
     day,
     projectId: user?.defaultProjectId ?? null,
-    folderId,
+    folderId: day.folderId,
     codeFiles,
     notes,
   };
 }
 
+// ✅ Update day details
 export async function updateDayDetails(
   userId: string,
   dayId: string,
-  data: { topics?: string[]; summary?: string }
+  data: { title?: string; topics?: string[]; summary?: string }
 ) {
   const day = await prisma.day.findFirst({
     where: { id: dayId, userId },
@@ -312,9 +357,18 @@ export async function updateDayDetails(
     throw new Error("Day not found");
   }
 
-  return prisma.day.update({
+  const updated = await prisma.day.update({
     where: { id: dayId },
     data,
   });
-}
 
+  // ✅ Sync folder name if title changed
+  if (data.title && data.title !== day.title && day.folderId) {
+    await prisma.folder.update({
+      where: { id: day.folderId },
+      data: { name: `Day ${day.dayNumber} · ${data.title}` },
+    });
+  }
+
+  return updated;
+}

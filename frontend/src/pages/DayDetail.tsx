@@ -21,6 +21,10 @@ function DayDetailPage() {
   const [newTopic, setNewTopic] = useState("");
   const [summaryDraft, setSummaryDraft] = useState("");
 
+  // ✅ Title editing state
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
+
   const [pendingCreate, setPendingCreate] = useState<PendingCreate>(null);
   const [createValue, setCreateValue] = useState("");
 
@@ -31,6 +35,7 @@ function DayDetailPage() {
       const data = await getDayDetail(dayId);
       setDetail(data);
       setSummaryDraft(data.day.summary ?? "");
+      setTitleDraft(data.day.title); // ✅ Initialize title draft
     } catch (err) {
       console.error(err);
     } finally {
@@ -63,6 +68,17 @@ function DayDetailPage() {
     await updateDayDetails(detail.day.id, { summary: summaryDraft });
   }
 
+  // ✅ Submit title change
+  async function submitTitle() {
+    if (!detail) return;
+    const trimmed = titleDraft.trim();
+    if (trimmed && trimmed !== detail.day.title) {
+      await updateDayDetails(detail.day.id, { title: trimmed });
+      load();
+    }
+    setEditingTitle(false);
+  }
+
   function startCreate(kind: "code" | "note") {
     setPendingCreate(kind);
     setCreateValue("");
@@ -80,7 +96,6 @@ function DayDetailPage() {
     }
 
     if (pendingCreate === "note") {
-      // Notes are always .md — accept name without requiring an extension
       const name = createValue.replace(/\.md$/i, "");
       await createFile(detail.folderId, { name, extension: "md" });
     } else {
@@ -123,7 +138,32 @@ function DayDetailPage() {
               year: "numeric",
             })}
           </p>
-          <h1 className="mt-1 text-4xl font-bold text-white">{day.title}</h1>
+
+          {/* ✅ Editable title */}
+          {editingTitle ? (
+            <input
+              autoFocus
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submitTitle();
+                if (e.key === "Escape") {
+                  setTitleDraft(day.title);
+                  setEditingTitle(false);
+                }
+              }}
+              onBlur={submitTitle}
+              className="mt-1 w-full rounded-lg border border-blue-500 bg-zinc-950 px-2 py-1 text-4xl font-bold text-white outline-none"
+            />
+          ) : (
+            <h1
+              onClick={() => setEditingTitle(true)}
+              className="mt-1 cursor-text text-4xl font-bold text-white hover:opacity-80"
+              title="Click to edit topic name"
+            >
+              {day.title}
+            </h1>
+          )}
         </div>
 
         <div className="text-right">

@@ -64,10 +64,13 @@ export interface DayDetailFile {
 }
 
 export interface DayDetail {
-  day: Day;
+  day: Day & {
+    topics: string[];
+    summary: string | null;
+  };
   projectId: string | null;
-  folderId: string | null; // ✅ NEW
-  codeFiles: DayDetailFile[];
+  folderId: string | null; //  ADDED
+  codeFiles: DayDetailFile[]; 
   notes: DayDetailFile[];
 }
 
@@ -78,7 +81,7 @@ export async function getDayDetail(dayId: string) {
 
 export async function updateDayDetails(
   dayId: string,
-  data: { topics?: string[]; summary?: string }
+  data: { title?: string; topics?: string[]; summary?: string }
 ) {
   const res = await api.patch<ApiResponse<Day>>(`/days/${dayId}/details`, data);
   return res.data.data;

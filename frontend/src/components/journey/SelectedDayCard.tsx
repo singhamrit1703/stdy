@@ -50,9 +50,19 @@ function SelectedDayCard({ date, day }: SelectedDayCardProps) {
             {day ? "Study Day" : "Selected Date"}
           </p>
 
-          <h2 className="mt-1 text-3xl font-bold text-white">
-            {day ? `Day ${day.dayNumber}` : date.toLocaleDateString()}
-          </h2>
+          {/* ✅ Clickable day heading - navigates to day detail page */}
+          {day ? (
+            <h2
+              onClick={() => navigate(`/journey/day/${day.id}`)}
+              className="mt-1 cursor-pointer text-3xl font-bold text-white hover:underline"
+            >
+              Day {day.dayNumber}
+            </h2>
+          ) : (
+            <h2 className="mt-1 text-3xl font-bold text-white">
+              {date.toLocaleDateString()}
+            </h2>
+          )}
         </div>
 
         {day && (

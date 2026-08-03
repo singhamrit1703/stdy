@@ -36,7 +36,7 @@ function RecentDays({
         {recentDays.map((day) => (
           <button
             key={day.id}
-            onClick={() => navigate("/journey")}
+            onClick={() => navigate(`/journey/day/${day.id}`)}
             className="
               w-full
               rounded-xl
