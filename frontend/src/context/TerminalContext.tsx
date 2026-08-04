@@ -9,7 +9,9 @@ import {
 
 interface TerminalContextType {
   registerSendInput: (fn: (data: string) => void) => void;
+  registerWriter: (fn: (text: string) => void) => void;
   sendCommand: (command: string) => void;
+  writeOutput: (text: string) => void;
   isReady: boolean;
   setTerminalReady: (ready: boolean) => void;
 }
@@ -18,15 +20,23 @@ const TerminalContext = createContext<TerminalContextType | null>(null);
 
 export function TerminalProvider({ children }: { children: ReactNode }) {
   const sendInputRef = useRef<((data: string) => void) | null>(null);
+  const writerRef = useRef<((text: string) => void) | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // ✅ Stable references via useCallback — won't retrigger effects that depend on them
   const registerSendInput = useCallback((fn: (data: string) => void) => {
     sendInputRef.current = fn;
   }, []);
 
+  const registerWriter = useCallback((fn: (text: string) => void) => {
+    writerRef.current = fn;
+  }, []);
+
   const sendCommand = useCallback((command: string) => {
     sendInputRef.current?.(command + "\r");
+  }, []);
+
+  const writeOutput = useCallback((text: string) => {
+    writerRef.current?.(text);
   }, []);
 
   const setTerminalReady = useCallback((ready: boolean) => {
@@ -35,7 +45,14 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
 
   return (
     <TerminalContext.Provider
-      value={{ registerSendInput, sendCommand, isReady, setTerminalReady }}
+      value={{
+        registerSendInput,
+        registerWriter,
+        sendCommand,
+        writeOutput,
+        isReady,
+        setTerminalReady,
+      }}
     >
       {children}
     </TerminalContext.Provider>

@@ -10,11 +10,10 @@ import projectRoutes from "./routes/project.routes.js";
 import folderRoutes from "./routes/folder.routes.js";
 import treeRoutes from "./routes/tree.routes.js";
 import fileVersionRoutes from "./routes/fileVersion.routes.js";
-
+import terminalRoutes from "./routes/terminal.routes.js";
 
 const app = express();
 
-// ✅ FIXED: Add CORS with specific origin
 app.use(cors({
   origin: process.env.FRONTEND_URL || "http://localhost:5173",
   credentials: true,
@@ -31,6 +30,6 @@ app.use("/api/projects", projectRoutes);
 app.use("/api", folderRoutes);
 app.use("/api", treeRoutes);
 app.use("/api", fileVersionRoutes);
-
+app.use("/api", terminalRoutes);
 
 export default app;

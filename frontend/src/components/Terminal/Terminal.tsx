@@ -8,7 +8,7 @@ import { useTerminal } from "../../context/TerminalContext";
 
 const Terminal = () => {
   const terminalRef = useRef<HTMLDivElement>(null);
-  const { registerSendInput, setTerminalReady } = useTerminal();
+  const { registerSendInput, setTerminalReady, registerWriter } = useTerminal();
 
   useEffect(() => {
     if (!terminalRef.current) return;
@@ -50,6 +50,11 @@ const Terminal = () => {
       }
     });
 
+    // ✅ Register the writer function with the context
+    registerWriter((text: string) => {
+      term.write(text);
+    });
+
     socket.onopen = () => {
       socket.send(
         JSON.stringify({
@@ -61,7 +66,7 @@ const Terminal = () => {
       );
 
       term.focus();
-      setTerminalReady(true); // ✅ Terminal is ready
+      setTerminalReady(true);
     };
 
     socket.onmessage = (event) => {
@@ -85,7 +90,11 @@ const Terminal = () => {
     };
 
     socket.onclose = () => {
-      setTerminalReady(false); // ✅ Terminal is no longer ready
+      setTerminalReady(false);
+    };
+
+    socket.onerror = () => {
+      setTerminalReady(false);
     };
 
     terminalRef.current.addEventListener(
@@ -131,11 +140,13 @@ const Terminal = () => {
         resize
       );
 
-      socket.close();
-      setTerminalReady(false); // ✅ Cleanup
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
+      setTerminalReady(false);
       term.dispose();
     };
-  }, [registerSendInput, setTerminalReady]);
+  }, [registerSendInput, setTerminalReady, registerWriter]);
 
   return (
     <div className="h-full w-full overflow-hidden bg-[#1e1e1e]">

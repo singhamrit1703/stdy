@@ -23,6 +23,8 @@ interface EditorContextType {
     id: string,
     content: string
   ) => void;
+
+  closeFile: (id: string) => void; // ✅ NEW
 }
 
 const EditorContext =
@@ -49,6 +51,21 @@ export const EditorProvider = ({
       return [...prev, file];
     });
     setActiveFile(file);
+  };
+
+  // ✅ NEW: Close a file by ID
+  const closeFile = (id: string) => {
+    setOpenFiles((prev) => {
+      const filtered = prev.filter((f) => f.id !== id);
+
+      // If we closed the active file, activate the next available one
+      setActiveFile((current) => {
+        if (current?.id !== id) return current;
+        return filtered.length > 0 ? filtered[filtered.length - 1] : null;
+      });
+
+      return filtered;
+    });
   };
 
   const updateContent = (
@@ -82,6 +99,7 @@ export const EditorProvider = ({
         openFile,
         setActiveFile,
         updateContent,
+        closeFile, // ✅ NEW
       }}
     >
       {children}
