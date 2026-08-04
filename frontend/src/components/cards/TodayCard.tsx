@@ -118,6 +118,19 @@ function TodayCard({ days }: TodayCardProps) {
             </span>
           </div>
 
+              {todayDay.topics.length > 0 && (
+      <div className="flex flex-wrap gap-1.5">
+        {todayDay.topics.map((topic) => (
+          <span
+            key={topic}
+            className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300"
+          >
+            {topic}
+          </span>
+        ))}
+      </div>
+    )}
+
           <div className="flex items-center gap-3">
             <span
               className={`h-3 w-3 rounded-full ${

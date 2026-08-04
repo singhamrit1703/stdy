@@ -71,6 +71,20 @@ function RecentDays({
                 <p className="mt-2 text-sm text-zinc-400">
                   {day.title}
                 </p>
+
+                {/* ✅ NEW: topic chips */}
+                {day.topics && day.topics.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {day.topics.map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-xs text-zinc-400"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="text-right">

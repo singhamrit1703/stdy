@@ -7,15 +7,20 @@ import "./index.css";
 
 
 import App from "./App";
+import { TerminalProvider } from "./context/TerminalContext";
+
 
 const queryClient = new QueryClient();
+
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <EditorProvider>
-  <App />
-</EditorProvider>
+        <TerminalProvider>
+          <App />
+        </TerminalProvider>
+      </EditorProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </StrictMode>

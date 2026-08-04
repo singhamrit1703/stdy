@@ -4,9 +4,11 @@ import { Terminal as XTerm } from "xterm";
 import { FitAddon } from "xterm-addon-fit";
 
 import "xterm/css/xterm.css";
+import { useTerminal } from "../../context/TerminalContext";
 
 const Terminal = () => {
   const terminalRef = useRef<HTMLDivElement>(null);
+  const { registerSendInput, setTerminalReady } = useTerminal();
 
   useEffect(() => {
     if (!terminalRef.current) return;
@@ -36,6 +38,18 @@ const Terminal = () => {
       "ws://localhost:5000/terminal"
     );
 
+    // ✅ Register the send input function with the context
+    registerSendInput((data: string) => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+          JSON.stringify({
+            type: "input",
+            data,
+          })
+        );
+      }
+    });
+
     socket.onopen = () => {
       socket.send(
         JSON.stringify({
@@ -47,6 +61,7 @@ const Terminal = () => {
       );
 
       term.focus();
+      setTerminalReady(true); // ✅ Terminal is ready
     };
 
     socket.onmessage = (event) => {
@@ -67,6 +82,10 @@ const Terminal = () => {
           );
           break;
       }
+    };
+
+    socket.onclose = () => {
+      setTerminalReady(false); // ✅ Terminal is no longer ready
     };
 
     terminalRef.current.addEventListener(
@@ -113,10 +132,10 @@ const Terminal = () => {
       );
 
       socket.close();
-
+      setTerminalReady(false); // ✅ Cleanup
       term.dispose();
     };
-  }, []);
+  }, [registerSendInput, setTerminalReady]);
 
   return (
     <div className="h-full w-full overflow-hidden bg-[#1e1e1e]">
