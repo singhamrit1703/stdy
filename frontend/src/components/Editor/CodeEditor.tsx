@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Editor, { type Monaco } from "@monaco-editor/react";
 import { Play, Sparkles } from "lucide-react";
 
@@ -15,7 +15,6 @@ interface Snippet {
 }
 
 const CPP_SNIPPETS: Snippet[] = [
-  // Control flow
   { label: "for", insertText: "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t${0}\n}", detail: "for loop" },
   { label: "forr", insertText: "for (int ${1:i} = ${2:n} - 1; ${1:i} >= 0; ${1:i}--) {\n\t${0}\n}", detail: "reverse for loop" },
   { label: "foreach", insertText: "for (auto& ${1:x} : ${2:container}) {\n\t${0}\n}", detail: "range-based for" },
@@ -26,17 +25,11 @@ const CPP_SNIPPETS: Snippet[] = [
   { label: "bits", insertText: "#include <bits/stdc++.h>\nusing namespace std;", detail: "competitive programming header" },
   { label: "class", insertText: "class ${1:Name} {\npublic:\n\t${0}\n};", detail: "class definition" },
   { label: "struct", insertText: "struct ${1:Name} {\n\t${0}\n};", detail: "struct definition" },
-
-  // Competitive programming boilerplate
   { label: "fastio", insertText: "ios_base::sync_with_stdio(false);\ncin.tie(NULL);", detail: "fast I/O setup" },
   { label: "cpsetup", insertText: "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\tios_base::sync_with_stdio(false);\n\tcin.tie(NULL);\n\n\t${0}\n\n\treturn 0;\n}", detail: "full CP template" },
   { label: "tc", insertText: "int t;\ncin >> t;\nwhile (t--) {\n\t${0}\n}", detail: "test case loop" },
-
-  // I/O
   { label: "cout", insertText: 'cout << ${1:value} << endl;', detail: "print to stdout" },
   { label: "cin", insertText: "cin >> ${1:variable};", detail: "read from stdin" },
-
-  // Containers
   { label: "vector", insertText: "vector<${1:int}> ${2:name};", detail: "vector declaration" },
   { label: "vector2d", insertText: "vector<vector<${1:int}>> ${2:name}(${3:rows}, vector<${1:int}>(${4:cols}));", detail: "2D vector" },
   { label: "map", insertText: "map<${1:int}, ${2:int}> ${3:name};", detail: "map declaration" },
@@ -49,47 +42,29 @@ const CPP_SNIPPETS: Snippet[] = [
 ];
 
 const CPP_KEYWORDS = [
-  // Basic types
   "int", "float", "double", "char", "bool", "void", "long", "short", "unsigned",
-  "signed", "wchar_t", "size_t",
-
-  // Keywords
-  "class", "struct", "public", "private", "protected", "virtual", "override",
-  "const", "static", "return", "break", "continue", "else", "switch", "case",
-  "default", "namespace", "using", "std", "auto", "template", "typename",
-  "new", "delete", "nullptr", "explicit", "friend", "operator", "enum",
-  "typedef", "constexpr", "inline", "mutable", "throw", "try", "catch",
-
-  // Containers
-  "vector", "array", "list", "forward_list", "deque", "stack", "queue",
-  "priority_queue", "map", "unordered_map", "multimap", "unordered_multimap",
-  "set", "unordered_set", "multiset", "unordered_multiset", "pair", "tuple",
-  "bitset", "string",
-
-  // Iterators / member functions
-  "begin", "end", "rbegin", "rend", "cbegin", "cend", "size", "empty",
-  "clear", "push_back", "pop_back", "push_front", "pop_front", "push", "pop",
-  "top", "front", "back", "insert", "erase", "find", "count", "at",
-  "resize", "reserve", "emplace", "emplace_back", "capacity",
-
-  // <algorithm>
-  "sort", "stable_sort", "reverse", "unique", "lower_bound", "upper_bound",
-  "binary_search", "next_permutation", "prev_permutation", "max_element",
-  "min_element", "count_if", "find_if", "fill", "swap", "rotate", "shuffle",
-  "partition", "nth_element", "distance", "advance", "iota", "accumulate",
-  "gcd", "lcm", "__gcd", "max", "min", "abs", "pow", "sqrt", "ceil", "floor",
-  "round", "log", "log2", "exp",
-
-  // Limits / constants
+  "signed", "wchar_t", "size_t", "class", "struct", "public", "private",
+  "protected", "virtual", "override", "const", "static", "return", "break",
+  "continue", "else", "switch", "case", "default", "namespace", "using",
+  "std", "auto", "template", "typename", "new", "delete", "nullptr",
+  "explicit", "friend", "operator", "enum", "typedef", "constexpr", "inline",
+  "mutable", "throw", "try", "catch", "vector", "array", "list", "deque",
+  "stack", "queue", "priority_queue", "map", "unordered_map", "multimap",
+  "unordered_multimap", "set", "unordered_set", "multiset", "unordered_multiset",
+  "pair", "tuple", "bitset", "string", "begin", "end", "rbegin", "rend",
+  "cbegin", "cend", "size", "empty", "clear", "push_back", "pop_back",
+  "push_front", "pop_front", "push", "pop", "top", "front", "back", "insert",
+  "erase", "find", "count", "at", "resize", "reserve", "emplace",
+  "emplace_back", "capacity", "sort", "stable_sort", "reverse", "unique",
+  "lower_bound", "upper_bound", "binary_search", "next_permutation",
+  "prev_permutation", "max_element", "min_element", "count_if", "find_if",
+  "fill", "swap", "rotate", "shuffle", "partition", "nth_element", "distance",
+  "advance", "iota", "accumulate", "gcd", "lcm", "__gcd", "max", "min",
+  "abs", "pow", "sqrt", "ceil", "floor", "round", "log", "log2", "exp",
   "INT_MAX", "INT_MIN", "LLONG_MAX", "LLONG_MIN", "LONG_MAX", "LONG_MIN",
-  "UINT_MAX", "SIZE_MAX",
-
-  // Streams
-  "cin", "cout", "cerr", "endl", "getline", "stringstream", "istringstream",
-  "ostringstream",
-
-  // Common CP typedefs
-  "ll", "ull", "ld", "vi", "vll", "pii", "pll",
+  "UINT_MAX", "SIZE_MAX", "cin", "cout", "cerr", "endl", "getline",
+  "stringstream", "istringstream", "ostringstream", "ll", "ull", "ld",
+  "vi", "vll", "pii", "pll",
 ];
 
 const PYTHON_SNIPPETS: Snippet[] = [
@@ -112,9 +87,33 @@ const PYTHON_KEYWORDS = [
   "abs", "round", "input", "open", "join", "split", "strip", "format",
 ];
 
+// ✅ Register language configuration for both languages
+function registerLanguageConfig(monaco: Monaco) {
+  const config = {
+    autoClosingPairs: [
+      { open: "{", close: "}" },
+      { open: "[", close: "]" },
+      { open: "(", close: ")" },
+      { open: '"', close: '"' },
+      { open: "'", close: "'" },
+    ],
+    surroundingPairs: [
+      { open: "{", close: "}" },
+      { open: "[", close: "]" },
+      { open: "(", close: ")" },
+      { open: '"', close: '"' },
+      { open: "'", close: "'" },
+    ],
+  };
+
+  monaco.languages.setLanguageConfiguration("cpp", config);
+  monaco.languages.setLanguageConfiguration("python", config);
+}
+
+// ✅ Register suggestions
 let providersRegistered = false;
 
-function registerBasicSuggestions(monaco: Monaco) {
+function registerSuggestions(monaco: Monaco) {
   if (providersRegistered) return;
   providersRegistered = true;
 
@@ -165,6 +164,7 @@ function registerBasicSuggestions(monaco: Monaco) {
 const CodeEditor = () => {
   const { activeFile, updateContent } = useEditor();
   const { writeOutput } = useTerminal();
+  const editorRef = useRef<any>(null);
 
   const [suggestionsEnabled, setSuggestionsEnabled] = useState(() => {
     const stored = localStorage.getItem("suggestionsEnabled");
@@ -228,6 +228,31 @@ const CodeEditor = () => {
     activeFile &&
     ["cpp", "cc", "cxx", "py"].includes(activeFile.extension.toLowerCase());
 
+  // ✅ Handle editor mounted
+  const handleEditorDidMount = (editor: any, monaco: Monaco) => {
+    editorRef.current = editor;
+
+    // Register config and suggestions
+    registerLanguageConfig(monaco);
+    registerSuggestions(monaco);
+
+    // ✅ Force update the editor options
+    editor.updateOptions({
+      autoClosingBrackets: "always",
+      autoClosingQuotes: "always",
+      autoSurround: "languageDefined",
+    });
+  };
+
+  // ✅ Get the editor language based on file extension
+  const getEditorLanguage = () => {
+    if (!activeFile) return "plaintext";
+    const ext = activeFile.extension.toLowerCase();
+    if (["cpp", "cc", "cxx", "c"].includes(ext)) return "cpp";
+    if (["py", "python"].includes(ext)) return "python";
+    return "plaintext";
+  };
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-zinc-700 bg-[#252526]">
@@ -263,9 +288,9 @@ const CodeEditor = () => {
         <Editor
           height="100%"
           theme="vs-dark"
-          language={activeFile?.extension.toLowerCase() ?? "plaintext"}
+          language={getEditorLanguage()}
           value={activeFile?.content ?? ""}
-          beforeMount={registerBasicSuggestions}
+          onMount={handleEditorDidMount}
           onChange={(value) =>
             activeFile && updateContent(activeFile.id, value ?? "")
           }
@@ -279,6 +304,8 @@ const CodeEditor = () => {
             autoClosingBrackets: "always",
             autoClosingQuotes: "always",
             autoSurround: "languageDefined",
+            formatOnPaste: true,
+            formatOnType: true,
           }}
         />
       </div>
